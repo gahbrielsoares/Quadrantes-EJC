@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Quadrante EJC</title>
+<title>EJC</title>
 <script src="config.js"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -79,6 +79,24 @@ textarea{resize:vertical;min-height:64px}
 .home-botoes .btn.sec{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.35);color:#fff;backdrop-filter:blur(4px)}
 .home-botoes .btn.sec:hover{background:rgba(255,255,255,.16)}
 .home-botoes .btn.verde{background:#22a05a;border-color:#22a05a}
+.grade-ger{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.ger-card{background:#fff;border:1px solid var(--borda);border-radius:14px;padding:22px;text-align:left;cursor:pointer;box-shadow:var(--sombra);transition:.15s;display:flex;flex-direction:column;gap:6px}
+.ger-card:hover{transform:translateY(-2px);border-color:var(--azul)}
+.ger-card b{font-size:19px;color:var(--azul-esc)}
+.ger-card span{color:var(--cinza);font-size:14px;line-height:1.45}
+.insc{background:#fff;border:1px solid var(--borda);border-radius:12px;margin-bottom:8px}
+.insc-top{display:flex;align-items:center;gap:10px;padding:10px 12px}
+.insc-det{border-top:1px solid #f0f1f4;padding:10px 14px;font-size:13px;display:grid;grid-template-columns:minmax(160px,1fr) 2fr;gap:4px 12px}
+.insc-det div:nth-child(odd){color:var(--cinza)}
+.ficha{font-family:Arial,Helvetica,sans-serif;color:#111}
+.fi-cab{display:flex;gap:5mm;align-items:center;border-bottom:.4mm solid #1d3557;padding-bottom:4mm;margin-bottom:4mm}
+.fi-cab img.lg{height:20mm}
+.fi-t{font-size:16pt;font-weight:700;color:#1d3557}
+.fi-foto{margin-left:auto;width:30mm;height:38mm;border:.3mm solid #999;display:flex;align-items:center;justify-content:center;font-size:7pt;color:#999;overflow:hidden}
+.fi-foto img{width:100%;height:100%;object-fit:cover}
+.fi-tab{width:100%;border-collapse:collapse;font-size:7.9pt;line-height:1.25}
+.fi-tab td{border-bottom:.2mm solid #ddd;padding:.7mm 1.5mm;vertical-align:top}
+.fi-tab td:first-child{width:62mm;color:#555}
 .home-rodape{margin-top:34px;display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
 .home-rodape .btn.link{color:rgba(255,255,255,.85)}
 .home-rodape .btn.link:hover{color:#fff;background:rgba(255,255,255,.08)}
@@ -254,7 +272,7 @@ table.tab th{font-size:12px;text-transform:uppercase;color:var(--cinza);letter-s
 <!-- ============ LOGIN ============ -->
 <section id="v-login" class="view hide tela-azul">
   <div class="logo-wrap"><img class="logo" id="login-logo" alt="EJC"></div>
-  <h1>Quadrante EJC</h1>
+  <h1>EJC</h1>
   <div class="local">Encontro de Jovens com Cristo</div>
   <div class="cartao-login">
     <div style="font-weight:800;font-size:17px;margin-bottom:6px">Entrar</div>
@@ -291,26 +309,45 @@ table.tab th{font-size:12px;text-transform:uppercase;color:var(--cinza);letter-s
 <!-- ============ INÍCIO ============ -->
 <section id="v-home" class="view hide">
   <div class="logo-wrap"><img class="logo" id="home-logo" alt="EJC"></div>
-  <h1>Quadrante EJC</h1>
+  <h1>EJC</h1>
   <div class="local" id="home-local"></div>
   <div class="home-botoes">
-    <button class="btn prim" id="b-novo"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Criar Novo Quadrante</button>
-    <button class="btn hide" id="b-continuar"></button>
-    <button class="btn sec" id="b-anteriores"><svg class="ic" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg>Ver Quadrantes Anteriores</button>
+    <button class="btn prim" id="b-meu"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>Perfil</button>
+    <button class="btn sec" id="b-gerenciar"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Gerenciar</button>
   </div>
-  <div class="home-rodape">
-    <button class="btn link" id="b-pessoas"><svg class="ic" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.2c2.1.8 3.5 2.9 3.5 5.8"/></svg>Cadastro de pessoas</button>
-    <button class="btn link" id="b-meu"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>Meu perfil</button>
-    <button class="btn link" id="b-config"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Configurações</button>
-    <button class="btn link" data-sair>Sair</button>
+  <div class="home-rodape"><button class="btn link" data-sair>Sair</button></div>
+</section>
+
+<!-- ============ GERENCIAR ============ -->
+<section id="v-gerenciar" class="view hide">
+  <div class="topo"><button class="btn peq" data-voltar="inicio"><svg class="ic" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Início</button><h1>Gerenciar</h1></div>
+  <div class="conteudo" style="max-width:900px">
+    <div class="grade-ger">
+      <button class="ger-card" id="g-encontros"><b>Encontros</b><span>Inscrições de equipistas e encontristas, montagem das equipes e das rodas, fichas</span></button>
+      <button class="ger-card" id="g-quadrantes"><b>Quadrantes</b><span>Criar o quadrante do ano e ver os quadrantes anteriores</span></button>
+      <button class="ger-card" id="g-cadastros"><b>Cadastros</b><span>Todas as pessoas, importar planilhas e fotos</span></button>
+      <button class="ger-card" id="g-config"><b>Configurações</b><span>Paróquias, equipes, rodas, crachás, logo e contas de acesso</span></button>
+    </div>
   </div>
+</section>
+
+<!-- ============ ENCONTROS ============ -->
+<section id="v-encontros" class="view hide">
+  <div class="topo"><button class="btn peq" data-voltar="gerenciar"><svg class="ic" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Voltar</button><h1>Encontros</h1><div class="esp"></div><button class="btn peq prim" id="enc-novo"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Novo encontro</button></div>
+  <div class="conteudo"><div class="lista-anos" id="enc-lista"></div></div>
+</section>
+<section id="v-encontro" class="view hide">
+  <div class="topo"><button class="btn peq" id="en-voltar"><svg class="ic" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Encontros</button><div><h1 id="en-titulo"></h1><div class="sub" id="en-sub"></div></div></div>
+  <div class="conteudo" style="max-width:1100px"><div class="abas" id="en-abas"></div><div id="en-corpo"></div></div>
 </section>
 
 <!-- ============ ANTERIORES ============ -->
 <section id="v-anteriores" class="view hide">
   <div class="topo">
-    <button class="btn peq" data-voltar><svg class="ic" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Início</button>
-    <h1>Quadrantes anteriores</h1>
+    <button class="btn peq" data-voltar="gerenciar"><svg class="ic" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Voltar</button>
+    <h1>Quadrantes</h1><div class="esp"></div>
+    <button class="btn peq hide" id="b-continuar"></button>
+    <button class="btn peq prim" id="b-novo"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Criar novo quadrante</button>
   </div>
   <div class="conteudo">
     <p class="dica" style="margin-top:0">Clique em um ano para ver e imprimir o quadrante daquele encontro.</p>
@@ -335,7 +372,7 @@ table.tab th{font-size:12px;text-transform:uppercase;color:var(--cinza);letter-s
 <!-- ============ ASSISTENTE ============ -->
 <section id="v-wiz" class="view hide">
   <div class="topo">
-    <button class="btn peq" data-voltar><svg class="ic" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Início</button>
+    <button class="btn peq" data-voltar="quadrantes"><svg class="ic" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Quadrantes</button>
     <img id="wiz-logo" alt="">
     <div><h1 id="wiz-titulo"></h1><div class="sub" id="wiz-sub"></div></div>
     <div class="esp"></div>
@@ -355,25 +392,29 @@ table.tab th{font-size:12px;text-transform:uppercase;color:var(--cinza);letter-s
 <!-- ============ PESSOAS ============ -->
 <section id="v-pessoas" class="view hide">
   <div class="topo">
-    <button class="btn peq" data-voltar><svg class="ic" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Início</button>
-    <h1>Cadastro de pessoas</h1>
+    <button class="btn peq" data-voltar="gerenciar"><svg class="ic" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Voltar</button>
+    <h1>Cadastros</h1>
     <div class="esp"></div>
     <button class="btn peq prim" id="pes-nova"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Nova pessoa</button>
   </div>
-  <div class="conteudo" style="max-width:860px">
-    <div style="display:flex;gap:10px;margin-bottom:12px;align-items:center">
-      <input type="search" id="pes-busca" placeholder="Buscar por apelido ou nome...">
-      <label class="dica" style="display:flex;gap:6px;align-items:center;white-space:nowrap"><input type="checkbox" id="pes-ativos"> Só ativos</label>
+  <div class="conteudo" style="max-width:960px">
+    <div class="abas" id="cad-abas"></div>
+    <div id="cad-pessoas">
+      <div style="display:flex;gap:10px;margin-bottom:12px;align-items:center">
+        <input type="search" id="pes-busca" placeholder="Buscar por apelido, nome ou e-mail...">
+        <label class="dica" style="display:flex;gap:6px;align-items:center;white-space:nowrap"><input type="checkbox" id="pes-ativos"> Só ativos</label>
+      </div>
+      <div class="dica" id="pes-info" style="margin-bottom:8px"></div>
+      <div class="lista" id="pes-lista"></div>
     </div>
-    <div class="dica" id="pes-info" style="margin-bottom:8px"></div>
-    <div class="lista" id="pes-lista"></div>
+    <div id="cad-outro"></div>
   </div>
 </section>
 
 <!-- ============ CONFIGURAÇÕES ============ -->
 <section id="v-config" class="view hide">
   <div class="topo">
-    <button class="btn peq" data-voltar><svg class="ic" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Início</button>
+    <button class="btn peq" data-voltar="gerenciar"><svg class="ic" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Voltar</button>
     <h1>Configurações</h1>
   </div>
   <div class="conteudo" style="max-width:900px">
@@ -487,7 +528,7 @@ function enviarFotoPessoa(p) {
 
 // ---------------- Navegação ----------------
 function mostrar(v) { $$('.view').forEach(function (x) { x.classList.add('hide'); }); $('#v-' + v).classList.remove('hide'); window.scrollTo(0, 0); }
-$$('[data-voltar]').forEach(function (b) { b.onclick = irInicio; });
+$$('[data-voltar]').forEach(function (b) { b.onclick = function () { ({ gerenciar: irGerenciar, quadrantes: irQuadrantes, encontros: irEncontros }[b.dataset.voltar] || irInicio)(); }; });
 $$('[data-sair]').forEach(function (b) { b.onclick = function () { call('sair').catch(function () {}); guardarSessao(''); PERFIL = null; try { google.accounts.id.disableAutoSelect(); } catch (e) {} mostrarLogin(); }; });
 
 function irInicio() {
@@ -495,16 +536,16 @@ function irInicio() {
   $('#home-logo').src = logoSrc();
   var loc = local(S.config.local_padrao_id) || S.locais[0];
   $('#home-local').textContent = loc ? loc.nome + ' · ' + loc.cidade : '';
-  var rasc = S.encontros.filter(function (e) { return e.status === 'rascunho'; }).sort(function (a, b) { return b.ordem - a.ordem; })[0];
-  var bc = $('#b-continuar');
-  if (rasc) { bc.classList.remove('hide'); bc.className = 'btn verde'; bc.textContent = 'Continuar Quadrante ' + (rasc.ano || '') + ' (' + rasc.numero + ' EJC)'; bc.onclick = function () { abrirAssistente(rasc.id); }; }
-  else bc.className = 'btn hide';
+  $('#b-gerenciar').classList.toggle('hide', !(PERFIL && PERFIL.papel === 'admin'));
   mostrar('home');
 }
-$('#b-novo').onclick = novoQuadrante;
-$('#b-anteriores').onclick = irAnteriores;
-$('#b-pessoas').onclick = irPessoas;
-$('#b-config').onclick = irConfig;
+$('#b-gerenciar').onclick = irGerenciar;
+$('#g-quadrantes').onclick = irQuadrantes;
+$('#g-cadastros').onclick = function () { irPessoas(); };
+$('#g-config').onclick = irConfig;
+$('#g-encontros').onclick = irEncontros;
+function irGerenciar() { W = null; mostrar('gerenciar'); }
+function irQuadrantes() { irAnteriores(); }
 $('#b-meu').onclick = function () {
   if (PERFIL && PERFIL.pessoa_id) return abrirMeuPerfil();
   var box = document.createElement('div');
@@ -945,6 +986,11 @@ function imprimir(paginas, paisagem) {
    QUADRANTES ANTERIORES + VISUALIZADOR
    ========================================================================= */
 function irAnteriores() {
+  var rasc = S.encontros.filter(function (e) { return e.status === 'rascunho'; }).sort(function (a, b) { return b.ordem - a.ordem; })[0];
+  var bc = $('#b-continuar');
+  if (rasc) { bc.className = 'btn peq verde'; bc.textContent = 'Continuar Quadrante ' + (rasc.ano || '') + ' (' + rasc.numero + ')'; bc.onclick = function () { abrirAssistente(rasc.id); }; }
+  else bc.className = 'btn peq hide';
+  $('#b-novo').onclick = function () { novoQuadrante(); };
   var l = S.encontros.slice().sort(function (a, b) { return Number(b.ordem) - Number(a.ordem); });
   $('#lista-anos').innerHTML = l.map(function (e) {
     return '<button class="ano-card" data-id="' + e.id + '"><div class="ano">Quadrante ' + esc(e.ano || '-') + '</div><div class="num">' + esc(e.numero) + ' Encontro</div>' +
@@ -993,12 +1039,12 @@ function excluirQuadrante(e, depois) {
 /* =========================================================================
    CRIAR NOVO QUADRANTE
    ========================================================================= */
-function novoQuadrante() {
+function novoQuadrante(depois) {
   var max = S.encontros.reduce(function (m, e) { return Math.max(m, Number(e.ordem) || 0); }, 0);
   var prox = ROMANOS[max + 1] || '';
   var locOpts = S.locais.filter(function (l) { return l.ativo !== 'N'; }).map(function (l) { return '<option value="' + l.id + '"' + (l.id === S.config.local_padrao_id ? ' selected' : '') + '>' + esc(l.nome) + ' · ' + esc(l.cidade) + '</option>'; }).join('');
   var hoje = new Date().toISOString().substr(0, 10);
-  var m = modal({ titulo: 'Criar novo quadrante', peq: true, corpo:
+  var m = modal({ titulo: depois ? 'Novo encontro' : 'Criar novo quadrante', peq: true, corpo:
     '<label class="campo"><span>Número do encontro</span><input type="text" id="nq-num" value="' + prox + '"></label>' +
     '<label class="campo"><span>Data do encontro</span><input type="date" id="nq-data" value="' + hoje + '"></label>' +
     '<label class="campo"><span>Local (paróquia)</span><select id="nq-local">' + locOpts + '</select></label>' +
@@ -1006,7 +1052,7 @@ function novoQuadrante() {
     botoes: [{ txt: 'Cancelar' }, { txt: 'Criar e começar', cls: 'prim', acao: function (fechar, btn) {
       btn.disabled = true;
       call('salvarEncontro', { numero: $('#nq-num').value, data: $('#nq-data').value, local_id: $('#nq-local').value, etapa: 0, status: 'rascunho', origem: 'app' })
-        .then(function (e) { e.total = 0; S.encontros.push(e); fechar(); abrirAssistente(e.id); })
+        .then(function (e) { e.total = 0; e.ordem = Number(e.ordem) || 0; S.encontros.push(e); fechar(); (depois || function (x) { abrirAssistente(x.id); })(e); })
         .catch(function (e) { btn.disabled = false; falhou(e); });
     } }] });
 }
@@ -1414,11 +1460,238 @@ atualizarPrevia = debounce(function () {
   _prevOrig();
 }, 60);
 
+
+/* =========================================================================
+   ENCONTROS: inscrições (Google Forms), equipistas, encontristas e fichas
+   ========================================================================= */
+function irEncontros() {
+  var l = S.encontros.slice().sort(function (a, b) { return b.ordem - a.ordem; });
+  $('#enc-lista').innerHTML = l.map(function (e) {
+    var aberto = e.resp_equipistas || e.resp_encontristas;
+    return '<button class="ano-card" data-id="' + e.id + '"><div class="ano">Encontro ' + esc(e.ano || '') + '</div><div class="num">' + esc(e.numero) + ' Encontro de Jovens com Cristo</div>' +
+      (aberto ? '<span class="badge verde">inscrições ligadas</span>' : (e.status === 'concluido' ? '<span class="badge">histórico</span>' : '<span class="badge amarelo">em preparação</span>')) + '</button>';
+  }).join('');
+  $$('#enc-lista .ano-card').forEach(function (b) { b.onclick = function () { abrirEncontro(b.dataset.id); }; });
+  $('#enc-novo').onclick = function () { novoQuadrante(function (e) { abrirEncontro(e.id, 'inscricoes'); }); };
+  mostrar('encontros');
+}
+
+var EN = null;
+function abrirEncontro(id, aba) {
+  var e = S.encontros.filter(function (x) { return x.id === id; })[0];
+  EN = { enc: e, aba: aba || (e.resp_equipistas || e.resp_encontristas ? 'equipistas' : 'inscricoes'), ctx: null, resp: {} };
+  $('#en-titulo').textContent = 'Encontro ' + (e.ano || '') + ' · ' + e.numero;
+  $('#en-sub').textContent = dataExtenso(e.data);
+  $('#en-voltar').onclick = irEncontros;
+  mostrar('encontro');
+  desenharEncontro();
+}
+function desenharEncontro() {
+  var abas = [['inscricoes', 'Inscrições'], ['equipistas', 'Equipistas'], ['encontristas', 'Encontristas']];
+  $('#en-abas').innerHTML = abas.map(function (a) { return '<button class="chip' + (a[0] === EN.aba ? ' on' : '') + '" data-a="' + a[0] + '">' + a[1] + '</button>'; }).join('');
+  $$('#en-abas .chip').forEach(function (b) { b.onclick = function () { EN.aba = b.dataset.a; desenharEncontro(); }; });
+  ({ inscricoes: enInscricoes, equipistas: enEquipistas, encontristas: enEncontristas })[EN.aba]($('#en-corpo'));
+}
+function salvarEncontroCampos(mud) {
+  return call('salvarEncontro', Object.assign({}, EN.enc, mud)).then(function (ne) { Object.assign(EN.enc, ne); return ne; });
+}
+function copiar(txt) { try { navigator.clipboard.writeText(txt); toast('Link copiado'); } catch (e) { prompt('Copie o link:', txt); } }
+
+function enInscricoes(c) {
+  var e = EN.enc;
+  function bloco(tipo, titulo) {
+    return '<div class="caixa"><div style="font-weight:800;font-size:16px;margin-bottom:10px">' + titulo + '</div>' +
+      '<label class="campo"><span>Link do formulário (o que vocês compartilham)</span><div style="display:flex;gap:8px"><input type="text" id="ins-form-' + tipo + '" placeholder="https://forms.gle/..."><button class="btn" data-copiar="' + tipo + '">Copiar</button></div></label>' +
+      '<label class="campo"><span>Link da planilha de respostas</span><input type="text" id="ins-resp-' + tipo + '" placeholder="https://docs.google.com/spreadsheets/d/..."></label></div>';
+  }
+  c.innerHTML = '<div class="aviso" style="line-height:1.55"><b>Como ligar um formulário ao app:</b> no Google Forms, aba <b>Respostas</b>, clique em <b>Vincular ao Planilhas</b> (ícone verde) e abra a planilha. Copie o endereço dela e cole abaixo. Se o formulário for de outra conta, compartilhe essa planilha (e a pasta das fotos) com a conta principal como <b>Leitor</b>. A partir daí, cada resposta nova aparece aqui automaticamente.</div>' +
+    bloco('equipistas', 'Inscrições de equipistas') + bloco('encontristas', 'Inscrições de encontristas') +
+    '<div class="caixa"><div class="grid2"><label class="campo"><span>Prazo de inscrição (opcional)</span><input type="date" id="ins-prazo"></label>' +
+    '<label class="campo"><span>Idade mínima dos encontristas (na data do encontro)</span><input type="number" id="ins-idade" min="0"></label></div>' +
+    '<button class="btn prim" id="ins-salvar">Salvar</button></div>';
+  $('#ins-form-equipistas').value = e.form_equipistas || ''; $('#ins-resp-equipistas').value = e.resp_equipistas || '';
+  $('#ins-form-encontristas').value = e.form_encontristas || ''; $('#ins-resp-encontristas').value = e.resp_encontristas || '';
+  $('#ins-prazo').value = e.prazo || ''; $('#ins-idade').value = e.idade_min || 16;
+  $$('[data-copiar]', c).forEach(function (b) { b.onclick = function () { var v = $('#ins-form-' + b.dataset.copiar).value.trim(); if (v) copiar(v); else toast('Cole o link do formulário primeiro.', true); }; });
+  $('#ins-salvar').onclick = function () {
+    salvarEncontroCampos({ form_equipistas: $('#ins-form-equipistas').value.trim(), resp_equipistas: $('#ins-resp-equipistas').value.trim(),
+      form_encontristas: $('#ins-form-encontristas').value.trim(), resp_encontristas: $('#ins-resp-encontristas').value.trim(),
+      prazo: $('#ins-prazo').value, idade_min: $('#ins-idade').value }).then(function () { EN.resp = {}; toast('Inscrições salvas'); }).catch(falhou);
+  };
+}
+
+/** Converte uma linha do formulário nos campos do cadastro. */
+function mapearCab(cab) { var m = {}; CAMPOS_IMP.forEach(function (cp) { m[cp[0]] = cab.findIndex(function (h) { return cp[2].test(norm(h)); }); }); return m; }
+function dadosDaLinha(r, m) {
+  function v(k) { return m[k] >= 0 ? r[m[k]] : ''; }
+  var end = [txt(v('rua')), txt(v('numero'))].filter(Boolean).join(', '), resto = [txt(v('bairro')), txt(v('cidade'))].filter(Boolean).join(' - ');
+  var d = { nome_completo: txt(v('nome_completo')).replace(/\s+/g, ' '), apelido: txt(v('apelido')).split(/\s*(?:,|;|\/|\bou\b)\s*/i)[0].trim(), dt_nasc: fmtData(v('dt_nasc')),
+    email: txt(v('email')).toLowerCase().replace(/^@+/, '').replace(/\s/g, ''), celular: fmtTel(v('celular')), telefone: fmtTel(v('telefone')),
+    endereco: [end, resto].filter(Boolean).join(' - '), foto: txt(v('foto')), roda: txt(v('roda')), carimbo: fmtData(v('carimbo')) };
+  if (d.telefone === d.celular) d.telefone = '';
+  if (!/[a-zà-ú]/i.test(d.apelido) && d.nome_completo) d.apelido = d.nome_completo.split(' ')[0];
+  if (d.dt_nasc) d.aniversario = d.dt_nasc.substr(8, 2) + '/' + d.dt_nasc.substr(5, 2);
+  return d;
+}
+function acharPessoa(d) {
+  if (d.email) { var a = S.pessoas.filter(function (p) { return (p.email || '').trim().toLowerCase() === d.email; }); if (a.length === 1) return a[0]; }
+  var b = S.pessoas.filter(function (p) { return norm(p.nome_completo) === norm(d.nome_completo); });
+  return b.length === 1 ? b[0] : null;
+}
+/** Garante o cadastro da pessoa (cria ou atualiza) e traz a foto do formulário se faltar. */
+function garantirPessoa(d, opts) {
+  var base = acharPessoa(d);
+  var dados = { apelido: d.apelido, nome_completo: d.nome_completo, dt_nasc: d.dt_nasc, aniversario: d.aniversario, email: d.email, celular: d.celular, telefone: d.telefone, endereco: d.endereco };
+  var salvar;
+  if (base) {
+    var upd = { id: base.id, ativo: 'S' };
+    Object.keys(dados).forEach(function (k) { if (dados[k]) upd[k] = dados[k]; });
+    salvar = (opts.encontrista ? call('historicoPessoa', { id: base.id }) : Promise.resolve([])).then(function (h) {
+      if (opts.encontrista && !h.some(function (x) { return x.tipo === 'encontristas' && x.numero !== opts.enc.numero; })) upd.primeiro_ejc = opts.enc.numero;
+      return call('salvarPessoa', upd);
+    });
+  } else {
+    dados.primeiro_ejc = opts.encontrista ? opts.enc.numero : ''; dados.ativo = 'S';
+    salvar = call('salvarPessoa', dados);
+  }
+  return salvar.then(function (p) {
+    atualizarPessoaLocal(p);
+    if (!d.foto || (p.foto_id && !opts.trocarFoto)) return p;
+    return call('fotoDoDrive', { link: d.foto }).then(function (url) { return fetch(url).then(function (r) { return r.blob(); }).then(function (b) { return redimensionar(b, 520); }); })
+      .then(function (small) { return call('enviarFoto', { pessoa_id: p.id, dataUrl: small }).then(function (np) { S.fotos[np.foto_id] = small; atualizarPessoaLocal(np); return np; }); })
+      .catch(function (e) { toast(p.apelido + ': ' + e.message, true); return p; });
+  });
+}
+function carregarRespostas(tipo) {
+  var url = EN.enc['resp_' + tipo];
+  if (!url) return Promise.resolve(null);
+  if (EN.resp[tipo]) return Promise.resolve(EN.resp[tipo]);
+  return Promise.all([call('lerRespostas', { url: url }), EN.ctx ? Promise.resolve(EN.ctx) : call('getEncontro', { id: EN.enc.id })]).then(function (x) {
+    EN.ctx = x[1]; var r = x[0]; var m = mapearCab(r.cab);
+    r.itens = r.linhas.map(function (l, i) { var d = dadosDaLinha(l, m); return { i: i, l: l, d: d, p: acharPessoa(d) }; });
+    EN.resp[tipo] = r; return r;
+  });
+}
+function semFormulario(c, tipo) {
+  c.innerHTML = '<div class="caixa"><div class="vazio">Nenhuma planilha de respostas ligada para ' + tipo + '.<br><button class="btn prim" style="margin-top:12px" id="ir-ins">Configurar inscrições</button></div></div>';
+  $('#ir-ins').onclick = function () { EN.aba = 'inscricoes'; desenharEncontro(); };
+}
+function detalhesResposta(r, it) {
+  return r.cab.map(function (h, j) { var v = it.l[j]; if (v === '' || v == null) return ''; if (/foto/i.test(h)) return ''; return '<div>' + esc(h) + '</div><div>' + esc(String(v).replace(/T00:00:00$/, '')) + '</div>'; }).join('');
+}
+function carregando(c) { c.innerHTML = '<div class="caixa"><div class="vazio"><div class="spin" style="margin:0 auto 10px"></div>Lendo as respostas do formulário...</div></div>'; }
+
+function enEquipistas(c) {
+  if (!EN.enc.resp_equipistas) return semFormulario(c, 'equipistas');
+  carregando(c);
+  carregarRespostas('equipistas').then(function (r) {
+    var eqs = S.equipes.filter(function (e) { return e.ativa !== 'N' && e.tipo !== 'encontristas'; }).sort(function (a, b) { return a.ordem - b.ordem; });
+    var filtro = EN.filtroEq || '';
+    function partDe(p) { return p ? EN.ctx.participacoes.filter(function (x) { return x.pessoa_id === p.id && equipe(x.equipe_id) && equipe(x.equipe_id).tipo !== 'encontristas'; })[0] : null; }
+    function desenhar() {
+      var itens = r.itens.filter(function (it) { if (EN.enc.prazo && it.d.carimbo && it.d.carimbo > EN.enc.prazo) return false; return true; });
+      var cont = {}; var sem = 0;
+      itens.forEach(function (it) { var pt = partDe(it.p); if (pt) cont[pt.equipe_id] = (cont[pt.equipe_id] || 0) + 1; else sem++; });
+      var vis = itens.filter(function (it) { var pt = partDe(it.p); return !filtro || (filtro === 'sem' ? !pt : pt && pt.equipe_id === filtro); });
+      c.innerHTML = '<div class="chips"><button class="chip' + (!filtro ? ' on' : '') + '" data-f="">Todos<span class="q">' + itens.length + '</span></button><button class="chip' + (filtro === 'sem' ? ' on' : '') + '" data-f="sem">Sem equipe<span class="q">' + sem + '</span></button>' +
+        eqs.filter(function (e) { return cont[e.id]; }).map(function (e) { return '<button class="chip' + (filtro === e.id ? ' on' : '') + '" data-f="' + e.id + '">' + esc(e.nome) + '<span class="q">' + cont[e.id] + '</span></button>'; }).join('') + '</div>' +
+        '<div class="dica" style="margin-bottom:10px">' + itens.length + ' inscritos' + (EN.enc.prazo ? ' até ' + EN.enc.prazo.split('-').reverse().join('/') : '') + '. Escolha a equipe de cada um; o cadastro é criado ou atualizado com os dados do formulário.</div>' +
+        (vis.map(function (it) {
+          var pt = partDe(it.p), f = it.p ? fotoDe(it.p) : '';
+          return '<div class="insc"><div class="insc-top"><div class="mini" style="width:40px;height:40px;flex-basis:40px;border-radius:50%;overflow:hidden;background:#eef0f3;display:flex;align-items:center;justify-content:center">' + (f ? '<img src="' + f + '" style="width:100%;height:100%;object-fit:cover">' : '<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>') + '</div>' +
+            '<div class="info" style="flex:1;min-width:0"><b>' + esc(it.d.apelido) + '</b> ' + esc(it.d.nome_completo) + '<div class="dica">' + esc([it.d.celular, it.d.email].filter(Boolean).join(' · ')) + (it.p ? ' · <span class="badge azul">cadastro: ' + esc(it.p.apelido) + '</span>' : ' · <span class="badge verde">sem cadastro</span>') + '</div></div>' +
+            '<select data-eq="' + it.i + '" style="width:auto"><option value="">Escolher equipe</option>' + eqs.map(function (e) { return '<option value="' + e.id + '"' + (pt && pt.equipe_id === e.id ? ' selected' : '') + '>' + esc(e.nome) + '</option>'; }).join('') + '</select>' +
+            (pt ? '<button class="estrela' + (pt.cargo === 'Coordenador' ? ' on' : '') + '" data-co="' + it.i + '"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>Coord.</button>' : '') +
+            '<button class="btn peq" data-ver="' + it.i + '">Respostas</button></div><div class="insc-det hide" id="det-' + it.i + '">' + detalhesResposta(r, it) + '</div></div>';
+        }).join('') || '<div class="vazio">Ninguém aqui.</div>');
+      $$('[data-f]', c).forEach(function (b) { b.onclick = function () { filtro = EN.filtroEq = b.dataset.f; desenhar(); }; });
+      $$('[data-ver]', c).forEach(function (b) { b.onclick = function () { $('#det-' + b.dataset.ver).classList.toggle('hide'); }; });
+      $$('[data-co]', c).forEach(function (b) { b.onclick = function () { var it = r.itens[b.dataset.co], pt = partDe(it.p);
+        call('salvarParticipacao', Object.assign({}, pt, { cargo: pt.cargo === 'Coordenador' ? 'Equipista' : 'Coordenador' })).then(function (np) { Object.assign(pt, np); desenhar(); }).catch(falhou); }; });
+      $$('[data-eq]', c).forEach(function (sl) { sl.onchange = function () {
+        var it = r.itens[sl.dataset.eq], eqId = sl.value; sl.disabled = true;
+        var pt0 = partDe(it.p);
+        var acao = !eqId ? (pt0 ? call('removerParticipacao', { id: pt0.id }).then(function () { EN.ctx.participacoes = EN.ctx.participacoes.filter(function (x) { return x !== pt0; }); }) : Promise.resolve())
+          : garantirPessoa(it.d, { enc: EN.enc }).then(function (p) { it.p = p; var pt = partDe(p);
+              return call('salvarParticipacao', pt ? Object.assign({}, pt, { equipe_id: eqId }) : { encontro_id: EN.enc.id, pessoa_id: p.id, equipe_id: eqId, cargo: 'Equipista', roda: '' })
+                .then(function (np) { if (pt) Object.assign(pt, np); else EN.ctx.participacoes.push(np); }); });
+        acao.then(function () { toast(eqId ? it.d.apelido + ' em ' + equipe(eqId).nome : 'Equipe removida'); desenhar(); }).catch(function (e) { sl.disabled = false; falhou(e); });
+      }; });
+    }
+    desenhar();
+  }).catch(function (e) { c.innerHTML = '<div class="aviso">' + esc(e.message) + '</div>'; });
+}
+
+function paginaFicha(r, it) {
+  var p = it.p, f = p ? fotoDe(p) : '';
+  return '<div class="ficha"><div class="fi-cab"><img class="lg" src="' + logoSrc() + '"><div><div class="fi-t">Ficha do Encontrista</div><div>' + esc(EN.enc.numero) + ' Encontro de Jovens com Cristo · ' + esc(EN.enc.ano) + '</div>' +
+    '<div style="font-size:13pt;font-weight:700;margin-top:3mm">' + esc(it.d.nome_completo) + (it.d.apelido ? ' (' + esc(it.d.apelido) + ')' : '') + '</div></div>' +
+    '<div class="fi-foto">' + (f ? '<img src="' + f + '">' : 'FOTO') + '</div></div>' +
+    '<table class="fi-tab">' + r.cab.map(function (h, j) { var v = it.l[j]; if (/foto|carimbo/i.test(h)) return ''; return '<tr><td>' + esc(h) + '</td><td>' + esc(v == null ? '' : String(v).replace(/T00:00:00$/, '').replace(/^(\d{4})-(\d{2})-(\d{2})$/, '$3/$2/$1')) + '</td></tr>'; }).join('') + '</table></div>';
+}
+
+function enEncontristas(c) {
+  if (!EN.enc.resp_encontristas) return semFormulario(c, 'encontristas');
+  carregando(c);
+  carregarRespostas('encontristas').then(function (r) {
+    var eqEnc = equipeTipo('encontristas');
+    var rodas = S.rodas.filter(function (x) { return x.ativa !== 'N'; });
+    var idMin = Number(EN.enc.idade_min || 16), ref = EN.enc.data || new Date().toISOString().substr(0, 10);
+    function partDe(p) { return p ? EN.ctx.participacoes.filter(function (x) { return x.pessoa_id === p.id && x.equipe_id === eqEnc.id; })[0] : null; }
+    r.itens.forEach(function (it) {
+      it.idade = idadeEm(it.d.dt_nasc, ref);
+      it.motivo = (it.idade !== null && it.idade < idMin) ? 'menos de ' + idMin + ' anos' : (EN.enc.prazo && it.d.carimbo && it.d.carimbo > EN.enc.prazo) ? 'após o prazo' : '';
+    });
+    function desenhar() {
+      var validos = r.itens.filter(function (it) { return !it.motivo; }), fora = r.itens.filter(function (it) { return it.motivo; });
+      var dentro = validos.filter(function (it) { return partDe(it.p); });
+      c.innerHTML = '<div class="caixa" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1"><b>' + validos.length + ' inscrições válidas</b> · ' + dentro.length + ' no encontro' + (fora.length ? ' · <span class="dica">' + fora.length + ' fora (idade ou prazo)</span>' : '') + '</div>' +
+        '<button class="btn verde" id="ec-todos"' + (dentro.length === validos.length ? ' disabled' : '') + '>Incluir todos no encontro</button>' +
+        '<button class="btn" id="ec-fichas"><svg class="ic" viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Imprimir todas as fichas</button></div>' +
+        '<div id="ec-prog" class="dica" style="margin:-4px 0 10px"></div>' +
+        validos.concat(fora).map(function (it) {
+          var pt = partDe(it.p), f = it.p ? fotoDe(it.p) : '';
+          return '<div class="insc"' + (it.motivo ? ' style="opacity:.55"' : '') + '><div class="insc-top"><div class="mini" style="width:40px;height:40px;flex-basis:40px;border-radius:50%;overflow:hidden;background:#eef0f3;display:flex;align-items:center;justify-content:center">' + (f ? '<img src="' + f + '" style="width:100%;height:100%;object-fit:cover">' : '<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>') + '</div>' +
+            '<div class="info" style="flex:1;min-width:0"><b>' + esc(it.d.apelido) + '</b> ' + esc(it.d.nome_completo) + '<div class="dica">' + (it.idade != null ? it.idade + ' anos · ' : '') + esc(it.d.celular || '') + (it.motivo ? ' · <span class="badge verm">' + esc(it.motivo) + '</span>' : pt ? ' · <span class="badge verde">no encontro</span>' : '') + '</div></div>' +
+            (pt ? '<select data-roda="' + it.i + '" style="width:auto"><option value="">Roda</option>' + rodas.map(function (x) { return '<option' + (x.cor === pt.roda ? ' selected' : '') + '>' + esc(x.cor) + '</option>'; }).join('') + '</select>' + (pt.roda ? '<span class="cor-bola" style="background:' + rodaHex(pt.roda) + '"></span>' : '')
+              : (it.motivo ? '' : '<button class="btn peq prim" data-inc="' + it.i + '">Incluir</button>')) +
+            '<button class="btn peq" data-ficha="' + it.i + '"><svg class="ic" viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Ficha</button><button class="btn peq" data-ver="' + it.i + '">Respostas</button></div><div class="insc-det hide" id="det-' + it.i + '">' + detalhesResposta(r, it) + '</div></div>';
+        }).join('');
+      $$('[data-ver]', c).forEach(function (b) { b.onclick = function () { $('#det-' + b.dataset.ver).classList.toggle('hide'); }; });
+      $$('[data-ficha]', c).forEach(function (b) { b.onclick = function () { var it = r.itens[b.dataset.ficha]; imprimir([paginaFicha(r, it)]); }; });
+      $('#ec-fichas').onclick = function () { imprimir(validos.map(function (it) { return paginaFicha(r, it); })); };
+      $$('[data-roda]', c).forEach(function (sl) { sl.onchange = function () { var it = r.itens[sl.dataset.roda], pt = partDe(it.p);
+        call('salvarParticipacao', Object.assign({}, pt, { roda: sl.value })).then(function (np) { Object.assign(pt, np); desenhar(); }).catch(falhou); }; });
+      function incluir(it) {
+        return garantirPessoa(it.d, { enc: EN.enc, encontrista: true }).then(function (p) { it.p = p; if (partDe(p)) return;
+          return call('salvarParticipacao', { encontro_id: EN.enc.id, pessoa_id: p.id, equipe_id: eqEnc.id, cargo: 'Equipista', roda: it.d.roda || '' }).then(function (np) { EN.ctx.participacoes.push(np); }); });
+      }
+      $$('[data-inc]', c).forEach(function (b) { b.onclick = function () { b.disabled = true; incluir(r.itens[b.dataset.inc]).then(desenhar).catch(function (e) { b.disabled = false; falhou(e); }); }; });
+      $('#ec-todos').onclick = function () {
+        var faltam = validos.filter(function (it) { return !partDe(it.p); });
+        confirmar('Incluir <b>' + faltam.length + '</b> encontristas no ' + esc(EN.enc.numero) + ' Encontro? As fotos são baixadas do formulário; leva alguns minutos.', 'Incluir').then(function (sim) {
+          if (!sim) return; var n = 0, idx = 0; $('#ec-todos').disabled = true;
+          function prox() { if (idx >= faltam.length) return Promise.resolve(); var it = faltam[idx++]; return incluir(it).catch(function () {}).then(function () { n++; $('#ec-prog').textContent = 'Incluindo... ' + n + ' / ' + faltam.length; return prox(); }); }
+          Promise.all([prox(), prox(), prox()]).then(function () { toast(n + ' encontristas incluídos'); desenhar(); });
+        });
+      };
+    }
+    desenhar();
+  }).catch(function (e) { c.innerHTML = '<div class="aviso">' + esc(e.message) + '</div>'; });
+}
+
 /* =========================================================================
    CADASTRO DE PESSOAS
    ========================================================================= */
+var CAD_ABA = 'pessoas';
 function irPessoas() {
   mostrar('pessoas');
+  var abas = [['pessoas', 'Pessoas'], ['inscricoes', 'Importar planilha'], ['importar', 'Importar fotos antigas']];
+  $('#cad-abas').innerHTML = abas.map(function (a) { return '<button class="chip' + (a[0] === CAD_ABA ? ' on' : '') + '" data-a="' + a[0] + '">' + a[1] + '</button>'; }).join('');
+  $$('#cad-abas .chip').forEach(function (b) { b.onclick = function () { CAD_ABA = b.dataset.a; irPessoas(); }; });
+  $('#cad-pessoas').classList.toggle('hide', CAD_ABA !== 'pessoas'); $('#pes-nova').classList.toggle('hide', CAD_ABA !== 'pessoas');
+  if (CAD_ABA !== 'pessoas') { $('#cad-outro').innerHTML = ''; CFG[CAD_ABA]($('#cad-outro')); return; }
+  $('#cad-outro').innerHTML = '';
   var render = function () {
     var q = norm($('#pes-busca').value), so = $('#pes-ativos').checked;
     var l = S.pessoas.filter(function (p) { return (!so || p.ativo === 'S') && (!q || q.split(/\s+/).every(function (w) { return norm(p.apelido + ' ' + p.nome_completo).indexOf(w) >= 0; })); }).sort(ordenarPorNome);
@@ -1442,7 +1715,7 @@ function irPessoas() {
 var CFG_ABA = 'locais';
 function irConfig() {
   mostrar('config');
-  var abas = [['locais', 'Locais / Paróquias'], ['equipes', 'Equipes'], ['rodas', 'Cores das rodas'], ['inscricoes', 'Importar inscrições'], ['importar', 'Importar fotos'], ['geral', 'Logo e geral'], ['crachas', 'Crachás'], ['contas', 'Contas de acesso']];
+  var abas = [['locais', 'Locais / Paróquias'], ['equipes', 'Equipes'], ['rodas', 'Cores das rodas'],  ['geral', 'Logo e geral'], ['crachas', 'Crachás'], ['contas', 'Contas de acesso']];
   $('#cfg-abas').innerHTML = abas.map(function (a) { return '<button class="chip' + (a[0] === CFG_ABA ? ' on' : '') + '" data-a="' + a[0] + '">' + a[1] + '</button>'; }).join('');
   $$('#cfg-abas .chip').forEach(function (b) { b.onclick = function () { CFG_ABA = b.dataset.a; irConfig(); }; });
   CFG[CFG_ABA]($('#cfg-corpo'));
@@ -1579,7 +1852,7 @@ CFG.inscricoes = function (c) {
         email: txt(val(r, 'email')).toLowerCase().replace(/^@+/, '').replace(/\s/g, ''), celular: fmtTel(val(r, 'celular')), telefone: fmtTel(val(r, 'telefone')),
         endereco: [end, resto].filter(Boolean).join(' - '), foto: txt(val(r, 'foto')), roda: txt(val(r, 'roda')) };
       if (d.telefone === d.celular) d.telefone = '';
-      if (!d.apelido && d.nome_completo) d.apelido = d.nome_completo.split(' ')[0];
+      if (!/[a-zà-ú]/i.test(d.apelido) && d.nome_completo) d.apelido = d.nome_completo.split(' ')[0];
       if (d.dt_nasc) d.aniversario = d.dt_nasc.substr(8, 2) + '/' + d.dt_nasc.substr(5, 2);
       var it = { d: d, incluir: true, motivo: '' };
       it.idade = idadeEm(d.dt_nasc, enc.data || new Date().toISOString().substr(0, 10));
