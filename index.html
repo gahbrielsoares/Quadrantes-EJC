@@ -1,0 +1,1812 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quadrante EJC</title>
+<script src="config.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --azul:#1d4f91; --azul-esc:#143a6c; --azul-cl:#e8f0fb;
+  --verde:#1f8a4c; --verde-cl:#e6f5ec; --amarelo:#f2b705; --amarelo-cl:#fff6d6;
+  --verm:#c62828; --cinza:#6b7280; --borda:#e3e6eb; --fundo:#f6f7f9; --texto:#1f2937;
+  --raio:12px; --sombra:0 1px 2px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:Nunito,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--texto);background:var(--fundo);font-size:15px}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+.hide{display:none!important}
+.ic{width:16px;height:16px;flex:0 0 auto;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}
+.passo .n .ic{width:14px;height:14px}
+.mini .ic{width:17px;height:17px;color:#8a93a3}
+.estrela .ic{width:13px;height:13px;vertical-align:-2px;margin-right:3px}
+.view{min-height:100vh}
+
+/* ---------- Botões e campos ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--borda);background:#fff;border-radius:10px;padding:9px 16px;cursor:pointer;font-weight:700;transition:.15s;white-space:nowrap}
+.btn:hover{border-color:#c5cbd4;background:#fafbfc}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.prim{background:var(--azul);border-color:var(--azul);color:#fff}
+.btn.prim:hover{background:var(--azul-esc)}
+.btn.verde{background:var(--verde);border-color:var(--verde);color:#fff}
+.btn.peq{padding:5px 10px;font-size:13px;border-radius:8px}
+.btn.link{border:none;background:none;color:var(--azul);padding:4px 6px}
+.btn.perigo{color:var(--verm)}
+.btn.icone{padding:6px 9px}
+label.campo{display:block;margin-bottom:12px}
+label.campo>span{display:block;font-size:13px;font-weight:700;color:var(--cinza);margin-bottom:4px}
+input[type=text],input[type=date],input[type=email],input[type=tel],input[type=search],input[type=number],select,textarea{width:100%;border:1px solid var(--borda);border-radius:9px;padding:9px 11px;background:#fff;outline:none;transition:.15s}
+input:focus,select:focus,textarea:focus{border-color:var(--azul);box-shadow:0 0 0 3px rgba(29,79,145,.12)}
+textarea{resize:vertical;min-height:64px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.dica{font-size:13px;color:var(--cinza)}
+.badge{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:#eef0f3;color:#4b5563;vertical-align:middle}
+.badge.verde{background:var(--verde-cl);color:var(--verde)}
+.badge.amarelo{background:var(--amarelo-cl);color:#8a6500}
+.badge.azul{background:var(--azul-cl);color:var(--azul)}
+.badge.verm{background:#fde8e8;color:var(--verm)}
+
+/* ---------- Topo ---------- */
+.topo{display:flex;align-items:center;gap:14px;padding:10px 18px;background:#fff;border-bottom:1px solid var(--borda);box-shadow:0 1px 8px rgba(15,23,42,.04);position:sticky;top:0;z-index:20}
+.topo img{height:34px}
+.topo h1{font-size:17px;margin:0;font-weight:800}
+.topo .sub{font-size:13px;color:var(--cinza)}
+.topo .esp{flex:1}
+
+/* ---------- Início ---------- */
+#v-login,#v-pedido{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 20px;color:#fff;gap:0}
+.tela-azul{background:radial-gradient(900px 500px at 15% 0%,rgba(96,165,250,.35) 0,transparent 60%),radial-gradient(800px 500px at 100% 100%,rgba(34,197,94,.18) 0,transparent 55%),linear-gradient(160deg,#0b2447 0%,#163d73 45%,#1f5fa8 100%)}
+.tela-azul .logo-wrap{width:170px;height:170px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 20px 50px rgba(3,15,40,.45)}
+.tela-azul .logo{width:120px}
+.tela-azul h1{font-size:30px;margin:22px 0 4px;font-weight:800;color:#fff}
+.tela-azul .local{color:rgba(255,255,255,.75);margin-bottom:26px}
+.cartao-login{background:#fff;color:var(--texto);border-radius:18px;padding:26px;width:100%;max-width:400px;text-align:center;box-shadow:0 20px 50px rgba(3,15,40,.35)}
+.sair-claro{color:rgba(255,255,255,.85);margin-top:16px}
+#v-home{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 20px;color:#fff;
+  background:radial-gradient(900px 500px at 15% 0%,rgba(96,165,250,.35) 0,transparent 60%),radial-gradient(800px 500px at 100% 100%,rgba(34,197,94,.18) 0,transparent 55%),linear-gradient(160deg,#0b2447 0%,#163d73 45%,#1f5fa8 100%)}
+#v-home .logo-wrap{width:200px;height:200px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 20px 50px rgba(3,15,40,.45),0 0 0 8px rgba(255,255,255,.08)}
+#v-home .logo{width:140px}
+#v-home h1{font-size:32px;margin:26px 0 4px;font-weight:800;color:#fff;text-align:center;letter-spacing:-.01em}
+#v-home .local{color:rgba(255,255,255,.75);margin-bottom:34px;text-align:center}
+.home-botoes{display:flex;flex-direction:column;gap:12px;width:100%;max-width:380px}
+.home-botoes .btn{padding:15px;font-size:16.5px;border-radius:14px}
+.home-botoes .btn.prim{background:#fff;border-color:#fff;color:#123766;box-shadow:0 8px 24px rgba(3,15,40,.3)}
+.home-botoes .btn.prim:hover{background:#eef4fd}
+.home-botoes .btn.sec{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.35);color:#fff;backdrop-filter:blur(4px)}
+.home-botoes .btn.sec:hover{background:rgba(255,255,255,.16)}
+.home-botoes .btn.verde{background:#22a05a;border-color:#22a05a}
+.home-rodape{margin-top:34px;display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
+.home-rodape .btn.link{color:rgba(255,255,255,.85)}
+.home-rodape .btn.link:hover{color:#fff;background:rgba(255,255,255,.08)}
+
+/* ---------- Quadrantes anteriores ---------- */
+.conteudo{max-width:1100px;margin:0 auto;padding:24px 18px}
+.lista-anos{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.ano-card{background:#fff;border:1px solid var(--borda);border-radius:var(--raio);padding:18px;cursor:pointer;box-shadow:var(--sombra);transition:.15s;text-align:left}
+.ano-card:hover{transform:translateY(-2px);border-color:var(--azul)}
+.ano-card .ano{font-size:22px;font-weight:800;color:var(--azul-esc)}
+.ano-card .num{color:var(--cinza);font-size:14px;margin:2px 0 8px}
+
+/* ---------- Assistente (3 colunas) ---------- */
+.wiz{display:grid;grid-template-columns:250px minmax(380px,1fr) minmax(360px,1.05fr);height:calc(100vh - 57px)}
+.wiz-passos{background:#fff;border-right:1px solid var(--borda);padding:16px 12px;overflow:auto}
+.wiz-passos h3{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--cinza);margin:2px 8px 12px}
+.passo{display:flex;align-items:center;gap:10px;width:100%;border:none;background:none;text-align:left;padding:10px;border-radius:10px;cursor:pointer;margin-bottom:4px;font-weight:700}
+.passo .n{flex:0 0 28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#eef0f3;color:#4b5563;font-size:13px;font-weight:800}
+.passo.feito .n{background:var(--verde);color:#fff}
+.passo.ativo{background:var(--azul-cl);color:var(--azul-esc)}
+.passo.ativo .n{background:var(--azul);color:#fff}
+.passo.bloq{opacity:.45;cursor:not-allowed}
+.passo small{display:block;font-weight:600;color:var(--cinza);font-size:12px}
+.wiz-painel{overflow:auto;padding:22px 24px 60px}
+.painel-topo{display:flex;align-items:flex-start;gap:10px;margin-bottom:14px}
+.painel-topo h2{margin:0;font-size:22px;font-weight:800;flex:1}
+.painel-topo .ajuda{flex:0 0 auto}
+.painel-desc{color:var(--cinza);margin:-6px 0 18px}
+.caixa{background:#fff;border:1px solid var(--borda);border-radius:var(--raio);padding:16px;margin-bottom:14px}
+.rodape-passo{display:flex;justify-content:flex-end;gap:10px;margin-top:18px;align-items:center}
+.wiz-preview{background:#e9ecf1;border-left:1px solid var(--borda);overflow:auto;padding:16px}
+.prev-topo{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;color:#4b5563;font-size:13px;font-weight:700}
+.pagina-wrap{margin:0 auto 14px;box-shadow:0 2px 10px rgba(0,0,0,.15);background:#fff;overflow:hidden}
+.pagina-wrap>.pg{transform-origin:top left}
+
+/* ---------- Listas de pessoas ---------- */
+.lista{border:1px solid var(--borda);border-radius:10px;background:#fff;overflow:hidden}
+.item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid #f0f1f4}
+.item:last-child{border-bottom:none}
+.item .mini{width:34px;height:34px;border-radius:50%;background:#eef0f3;flex:0 0 34px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:12px;color:#9aa1ab;font-weight:800}
+.item .mini img{width:100%;height:100%;object-fit:cover}
+.item .info{flex:1;min-width:0}
+.item .info b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .info span{font-size:12.5px;color:var(--cinza);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.item select{width:auto;padding:5px 8px;font-size:13px}
+.vazio{padding:22px;text-align:center;color:var(--cinza)}
+.estrela{border:1px solid var(--borda);background:#fff;border-radius:8px;padding:4px 8px;cursor:pointer;font-size:12.5px;font-weight:800;color:#9aa1ab}
+.estrela.on{background:var(--amarelo-cl);border-color:var(--amarelo);color:#8a6500}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.chip{border:1px solid var(--borda);background:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-weight:700;font-size:13.5px}
+.chip .q{display:inline-block;min-width:20px;margin-left:6px;padding:0 6px;border-radius:999px;background:#eef0f3;font-size:12px;text-align:center}
+.chip.on{background:var(--azul);border-color:var(--azul);color:#fff}
+.chip.on .q{background:rgba(255,255,255,.25)}
+.cor-bola{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid rgba(0,0,0,.2);vertical-align:middle}
+
+/* ---------- Seletor de pessoa ---------- */
+.picker{position:relative}
+.picker-res{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:#fff;border:1px solid var(--borda);border-radius:10px;box-shadow:var(--sombra);z-index:30;max-height:340px;overflow:auto}
+.picker-op{padding:8px 12px;cursor:pointer;border-bottom:1px solid #f3f4f6}
+.picker-op:hover,.picker-op.sel{background:var(--azul-cl)}
+.picker-op b{font-weight:800}
+.picker-op span{display:block;font-size:12.5px;color:var(--cinza)}
+.picker-op.novo{color:var(--verde);font-weight:800}
+
+/* ---------- Modal e avisos ---------- */
+.modal-fundo{position:fixed;inset:0;background:rgba(17,24,39,.45);display:flex;align-items:flex-start;justify-content:center;z-index:100;padding:40px 14px;overflow:auto}
+.modal{background:#fff;border-radius:16px;width:100%;max-width:720px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.modal.peq{max-width:460px}
+.modal-cab{display:flex;align-items:center;padding:16px 20px;border-bottom:1px solid var(--borda)}
+.modal-cab h3{margin:0;flex:1;font-size:18px}
+.modal-corpo{padding:18px 20px}
+.modal-rod .perigo{margin-right:auto}
+.modal-rod{padding:14px 20px;border-top:1px solid var(--borda);display:flex;justify-content:flex-end;gap:10px}
+.foto-edit{display:flex;gap:16px;align-items:flex-start;margin-bottom:12px}
+.foto-box{width:120px;height:150px;border-radius:10px;background:#f1f3f6;border:1px dashed #cfd5dd;display:flex;align-items:center;justify-content:center;text-align:center;color:#9aa1ab;font-size:12px;font-weight:800;overflow:hidden;flex:0 0 120px}
+.foto-box img{width:100%;height:100%;object-fit:cover}
+.hist{font-size:13px;max-height:140px;overflow:auto;border:1px solid var(--borda);border-radius:8px;padding:6px 10px;background:#fafbfc}
+.hist div{padding:2px 0}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 18px;border-radius:10px;font-weight:700;z-index:200;opacity:0;transition:.25s;pointer-events:none}
+#toast.on{opacity:1}
+#toast.erro{background:var(--verm)}
+#carregando{position:fixed;inset:0;background:var(--fundo);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:300;gap:16px;color:var(--cinza);font-weight:700}
+.spin{width:36px;height:36px;border:4px solid #dbe3ef;border-top-color:var(--azul);border-radius:50%;animation:g 0.8s linear infinite}
+@keyframes g{to{transform:rotate(360deg)}}
+.salvando{font-size:12.5px;color:var(--cinza);font-weight:700}
+.aviso{background:var(--amarelo-cl);border:1px solid #f3dc8a;border-radius:10px;padding:10px 12px;font-size:13.5px;margin-bottom:14px}
+.ok{background:var(--verde-cl);border:1px solid #bfe3cd;border-radius:10px;padding:10px 12px;font-size:13.5px;margin-bottom:14px}
+table.tab{width:100%;border-collapse:collapse;background:#fff}
+table.tab th,table.tab td{padding:8px;border-bottom:1px solid #f0f1f4;text-align:left;font-size:14px}
+table.tab th{font-size:12px;text-transform:uppercase;color:var(--cinza);letter-spacing:.04em}
+.abas{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+
+/* =====================================================================
+   PÁGINAS DO QUADRANTE (A4): usadas na prévia e na impressão
+   ===================================================================== */
+.pg{width:210mm;height:297mm;padding:11mm 12mm 10mm;background:#fff;position:relative;font-family:Montserrat,'Century Gothic',Arial,sans-serif;color:#222;overflow:hidden}
+.pg-cab{height:34mm;display:flex;align-items:center;justify-content:center;position:relative}
+.pg-cab h2{font-size:21pt;font-weight:700;margin:0;color:#333;text-align:center;max-width:120mm}
+.pg-cab img{position:absolute;right:4mm;top:1mm;max-height:32mm;max-width:52mm;object-fit:contain}
+.pg-cab.cont{height:11mm;justify-content:flex-start}
+.pg-cab.cont h2{font-size:12pt;color:#666;font-weight:600}
+.pg-sub{height:8mm;display:flex;align-items:flex-end;padding-bottom:1.2mm;font-size:10pt;font-weight:700;color:#333;border-bottom:.3mm solid #999;margin-bottom:2mm}
+.pg-sub .cor-bola{width:3.2mm;height:3.2mm;margin-right:2mm}
+.pg-linha{display:grid;grid-template-columns:1fr 1fr;column-gap:3mm;height:44mm;padding-bottom:2.5mm}
+.qc{border:.3mm solid #333;border-radius:1.6mm;display:flex;height:100%;padding:2mm 2mm 2mm 2.6mm;gap:2mm;overflow:hidden;background:#fff}
+.qc.vazio{border:none}
+.qc-txt{flex:1;min-width:0;display:flex;flex-direction:column;font-size:7.4pt;line-height:1.28}
+.qc-ap{font-weight:700;font-size:9pt;color:#1d3557}
+.qc-nome{margin-bottom:1.4mm}
+.qc-end{margin-bottom:1.2mm;color:#333}
+.qc-mail{color:#333;word-break:break-all}
+.qc-tel{margin-top:auto}
+.qc-aniv{color:#555}
+.qc-aniv span{color:#8a94a6;font-size:6.6pt}
+.qc-foto{flex:0 0 28mm;height:100%;border-radius:1mm;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.qc-foto img{width:100%;height:100%;object-fit:cover}
+.qc-semfoto{font-weight:800;font-size:9pt;text-align:center;line-height:1.25;color:#222}
+.qc-tag{font-size:6.6pt;font-weight:700;text-transform:uppercase;color:#555;letter-spacing:.02em;margin-bottom:.8mm}
+.qc-casal .qc-p{margin-bottom:1.2mm}
+.qc-casal .qc-p .qc-ap{font-size:8.4pt}
+.qc-roda{display:inline-block;font-size:6.3pt;font-weight:700;padding:.2mm 1.6mm;border-radius:2mm;border:.25mm solid rgba(0,0,0,.25);margin-left:1.5mm;vertical-align:middle}
+.pg-rod{position:absolute;bottom:4mm;left:0;right:0;text-align:center;font-size:7pt;color:#9aa1ab}
+.rosto{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;height:100%}
+.rosto img{width:62mm;margin-bottom:12mm}
+.rosto .r-num{font-size:30pt;font-weight:700;color:#1d3557;line-height:1.1}
+.rosto .r-mov{font-size:16pt;margin-top:2mm;color:#333}
+.rosto .r-tema{font-size:19pt;font-weight:700;margin-top:18mm;color:#222;max-width:160mm}
+.rosto .r-lema{font-size:12.5pt;font-style:italic;margin-top:6mm;color:#444;max-width:150mm;line-height:1.4}
+.rosto .r-local{margin-top:22mm;font-size:12pt;color:#333}
+.rosto .r-data{font-size:11pt;color:#666;margin-top:2mm}
+
+/* Crachá: mesmas medidas do sistema antigo (A4 deitado, 2x2, 110,4 x 72,5 mm) */
+.pgl{width:297mm;height:210mm;position:relative;background:#fff;overflow:hidden;font-family:Arial,Helvetica,sans-serif;color:#000}
+.cr{position:absolute;width:110.4mm;height:72.5mm}
+.cr i{position:absolute;width:4mm;height:4mm;border:0 solid #7f7f7f}
+.cr .m1{left:0;top:0;border-left-width:.2mm;border-top-width:.2mm}.cr .m2{right:0;top:0;border-right-width:.2mm;border-top-width:.2mm}
+.cr .m3{left:0;bottom:0;border-left-width:.2mm;border-bottom-width:.2mm}.cr .m4{right:0;bottom:0;border-right-width:.2mm;border-bottom-width:.2mm}
+.cr div,.cr img{position:absolute;line-height:1;white-space:nowrap}
+.cr-par{left:0;right:0;top:3.1mm;text-align:center;font-weight:700;font-size:16pt;padding-left:6mm}
+.cr-enc{right:1.3mm;top:11.8mm;font-weight:700;font-size:11pt}
+.cr img{left:2.9mm;top:17.9mm;width:29.9mm;height:34.3mm;object-fit:contain}
+.cr-ap{font-family:'Arial Black',Arial,sans-serif;left:33mm;right:0;top:29.6mm;text-align:center;font-weight:900;font-size:28pt;overflow:hidden;text-overflow:ellipsis}
+.cr-nome{font-family:'Arial Black',Arial,sans-serif;right:1.3mm;top:54.8mm;font-weight:700;font-style:italic;font-size:10pt;max-width:76mm;overflow:hidden;text-overflow:ellipsis}
+.cr-cid{left:41.6mm;right:0;top:65.8mm;text-align:center;font-weight:700;font-size:10pt}
+.cr-eq{left:60mm;top:74.2mm;font-weight:700;font-style:italic;font-size:6pt;color:#7f7f7f}
+#print-root{display:none}
+@page{size:A4;margin:0}
+#print-root.paisagem .pgl{page-break-after:always;break-after:page}
+#print-root.paisagem .pgl:last-child{page-break-after:auto;break-after:auto}
+@media print{
+  body{background:#fff}
+  body>*:not(#print-root){display:none!important}
+  #print-root{display:block!important}
+  #print-root .pg{page-break-after:always;break-after:page}
+  #print-root .pg:last-child{page-break-after:auto;break-after:auto}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+@media (max-width:1000px){
+  .wiz{grid-template-columns:1fr;height:auto}
+  .wiz-passos{display:flex;overflow:auto;gap:4px;border-right:none;border-bottom:1px solid var(--borda)}
+  .wiz-passos h3{display:none}
+  .passo{flex:0 0 auto;width:auto}
+  .passo small{display:none}
+  .wiz-preview{border-left:none;border-top:1px solid var(--borda)}
+  .grid2{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div id="carregando"><div class="spin"></div><div>Carregando o sistema...</div></div>
+
+<!-- ============ LOGIN ============ -->
+<section id="v-login" class="view hide tela-azul">
+  <div class="logo-wrap"><img class="logo" id="login-logo" alt="EJC"></div>
+  <h1>Quadrante EJC</h1>
+  <div class="local">Encontro de Jovens com Cristo</div>
+  <div class="cartao-login">
+    <div style="font-weight:800;font-size:17px;margin-bottom:6px">Entrar</div>
+    <div class="dica" style="margin-bottom:16px">Use sua conta Google para acessar seus quadrantes e seu perfil.</div>
+    <div id="gbtn" style="display:flex;justify-content:center;min-height:44px"></div>
+    <div id="login-erro" class="aviso hide" style="margin:14px 0 0"></div>
+  </div>
+</section>
+
+<!-- ============ PEDIDO DE VÍNCULO ============ -->
+<section id="v-pedido" class="view hide tela-azul">
+  <div class="cartao-login" style="max-width:520px;text-align:left">
+    <div id="pedido-corpo"></div>
+  </div>
+  <button class="btn link sair-claro" data-sair>Sair</button>
+</section>
+
+<!-- ============ ÁREA DO USUÁRIO ============ -->
+<section id="v-meu" class="view hide">
+  <div class="topo">
+    <img id="meu-logo" alt="" style="height:34px">
+    <div><h1>Quadrante EJC</h1><div class="sub" id="meu-sub"></div></div>
+    <div class="esp"></div>
+    <button class="btn peq" data-sair>Sair</button>
+  </div>
+  <div class="conteudo" style="max-width:900px">
+    <div class="caixa" id="meu-perfil"></div>
+    <h2 style="font-size:19px;margin:22px 2px 12px">Meus quadrantes</h2>
+    <div class="lista-anos" id="meu-quadrantes"></div>
+  </div>
+</section>
+
+<!-- ============ INÍCIO ============ -->
+<section id="v-home" class="view hide">
+  <div class="logo-wrap"><img class="logo" id="home-logo" alt="EJC"></div>
+  <h1>Quadrante EJC</h1>
+  <div class="local" id="home-local"></div>
+  <div class="home-botoes">
+    <button class="btn prim" id="b-novo"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Criar Novo Quadrante</button>
+    <button class="btn hide" id="b-continuar"></button>
+    <button class="btn sec" id="b-anteriores"><svg class="ic" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg>Ver Quadrantes Anteriores</button>
+  </div>
+  <div class="home-rodape">
+    <button class="btn link" id="b-pessoas"><svg class="ic" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.2c2.1.8 3.5 2.9 3.5 5.8"/></svg>Cadastro de pessoas</button>
+    <button class="btn link" id="b-config"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Configurações</button>
+    <button class="btn link" data-sair>Sair</button>
+  </div>
+</section>
+
+<!-- ============ ANTERIORES ============ -->
+<section id="v-anteriores" class="view hide">
+  <div class="topo">
+    <button class="btn peq" data-voltar><svg class="ic" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Início</button>
+    <h1>Quadrantes anteriores</h1>
+  </div>
+  <div class="conteudo">
+    <p class="dica" style="margin-top:0">Clique em um ano para ver e imprimir o quadrante daquele encontro.</p>
+    <div class="lista-anos" id="lista-anos"></div>
+  </div>
+</section>
+
+<!-- ============ VISUALIZADOR ============ -->
+<section id="v-visualizar" class="view hide">
+  <div class="topo">
+    <button class="btn peq" id="vis-voltar"><svg class="ic" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Voltar</button>
+    <div><h1 id="vis-titulo"></h1><div class="sub" id="vis-sub"></div></div>
+    <div class="esp"></div>
+    <label class="dica" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="vis-rosto" checked> Folha de rosto</label>
+    <button class="btn peq perigo" id="vis-excluir"><svg class="ic" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg>Excluir</button>
+    <button class="btn peq" id="vis-editar"><svg class="ic" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Editar</button>
+    <button class="btn peq prim" id="vis-imprimir"><svg class="ic" viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Imprimir / Salvar PDF</button>
+  </div>
+  <div class="conteudo" id="vis-paginas" style="max-width:900px"></div>
+</section>
+
+<!-- ============ ASSISTENTE ============ -->
+<section id="v-wiz" class="view hide">
+  <div class="topo">
+    <button class="btn peq" data-voltar><svg class="ic" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Início</button>
+    <img id="wiz-logo" alt="">
+    <div><h1 id="wiz-titulo"></h1><div class="sub" id="wiz-sub"></div></div>
+    <div class="esp"></div>
+    <span class="salvando" id="wiz-salvando"></span>
+    <button class="btn peq perigo" id="wiz-excluir" title="Excluir este quadrante"><svg class="ic" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg></button>
+  </div>
+  <div class="wiz">
+    <nav class="wiz-passos" id="wiz-passos"></nav>
+    <main class="wiz-painel" id="wiz-painel"></main>
+    <aside class="wiz-preview">
+      <div class="prev-topo"><span>Prévia do quadrante</span><span id="prev-info"></span></div>
+      <div id="prev-paginas"></div>
+    </aside>
+  </div>
+</section>
+
+<!-- ============ PESSOAS ============ -->
+<section id="v-pessoas" class="view hide">
+  <div class="topo">
+    <button class="btn peq" data-voltar><svg class="ic" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Início</button>
+    <h1>Cadastro de pessoas</h1>
+    <div class="esp"></div>
+    <button class="btn peq prim" id="pes-nova"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Nova pessoa</button>
+  </div>
+  <div class="conteudo" style="max-width:860px">
+    <div style="display:flex;gap:10px;margin-bottom:12px;align-items:center">
+      <input type="search" id="pes-busca" placeholder="Buscar por apelido ou nome...">
+      <label class="dica" style="display:flex;gap:6px;align-items:center;white-space:nowrap"><input type="checkbox" id="pes-ativos"> Só ativos</label>
+    </div>
+    <div class="dica" id="pes-info" style="margin-bottom:8px"></div>
+    <div class="lista" id="pes-lista"></div>
+  </div>
+</section>
+
+<!-- ============ CONFIGURAÇÕES ============ -->
+<section id="v-config" class="view hide">
+  <div class="topo">
+    <button class="btn peq" data-voltar><svg class="ic" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Início</button>
+    <h1>Configurações</h1>
+  </div>
+  <div class="conteudo" style="max-width:900px">
+    <div class="abas" id="cfg-abas"></div>
+    <div id="cfg-corpo"></div>
+  </div>
+</section>
+
+<div id="modais"></div>
+<div id="toast"></div>
+<div id="print-root"></div>
+
+<script>
+/* =========================================================================
+   Quadrante EJC: interface
+   ========================================================================= */
+var LOGO_PADRAO = 'data:image/png;base64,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';
+var S = { pessoas: [], pessoaById: {}, equipes: [], rodas: [], locais: [], encontros: [], resumo: {}, config: {}, fotos: {} };
+var W = null; // estado do assistente (encontro aberto)
+
+// ---------------- Comunicação com o servidor ----------------
+var CFGX = window.EJC_CONFIG || {};
+var SESSAO = (function () { try { return localStorage.getItem('ejc_sessao') || ''; } catch (e) { return ''; } })();
+var PERFIL = null;
+function guardarSessao(s) { SESSAO = s || ''; try { if (s) localStorage.setItem('ejc_sessao', s); else localStorage.removeItem('ejc_sessao'); } catch (e) {} }
+function call(acao, dados, extra) {
+  var corpo = Object.assign({ acao: acao, dados: dados || {}, sessao: SESSAO }, extra || {});
+  return fetch(CFGX.API_URL, { method: 'POST', body: JSON.stringify(corpo) })
+    .then(function (r) { return r.json(); })
+    .then(function (r) {
+      if (r.ok) return r.data;
+      if (r.codigo === 'auth') { guardarSessao(''); mostrarLogin(r.erro); }
+      throw new Error(r.erro);
+    }, function () { throw new Error('Sem conexão com o servidor. Verifique a internet e tente de novo.'); });
+}
+
+// ---------------- Utilidades ----------------
+function $(s, r) { return (r || document).querySelector(s); }
+function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function norm(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim(); }
+function toast(msg, erro) { var t = $('#toast'); t.textContent = msg; t.className = 'on' + (erro ? ' erro' : ''); clearTimeout(t._t); t._t = setTimeout(function () { t.className = ''; }, erro ? 4500 : 2200); }
+function falhou(e) { console.error(e); toast((e && e.message ? e.message : e), true); }
+var MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+function dataExtenso(d) { if (!d || d.length < 10) return ''; return Number(d.substr(8, 2)) + ' de ' + MESES[Number(d.substr(5, 2)) - 1] + ' de ' + d.substr(0, 4); }
+var ROMANOS = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX', 'XXI', 'XXII', 'XXIII', 'XXIV', 'XXV', 'XXVI', 'XXVII', 'XXVIII', 'XXIX', 'XXX', 'XXXI', 'XXXII', 'XXXIII', 'XXXIV', 'XXXV'];
+function pessoa(id) { return S.pessoaById[String(id)]; }
+function equipe(id) { return S.equipes.filter(function (e) { return e.id === String(id); })[0]; }
+function equipeTipo(t) { return S.equipes.filter(function (e) { return e.tipo === t; })[0]; }
+function local(id) { return S.locais.filter(function (l) { return l.id === String(id); })[0]; }
+function rodaHex(cor) { var r = S.rodas.filter(function (x) { return norm(x.cor) === norm(cor); })[0]; return r ? r.hex : '#ccc'; }
+function ordenarPorNome(a, b) { return norm(a.apelido || a.nome_completo).localeCompare(norm(b.apelido || b.nome_completo)); }
+function logoSrc() { return (S.config.logo_id && S.fotos[S.config.logo_id]) || LOGO_PADRAO; }
+function atualizarPessoaLocal(p) { var i = S.pessoas.findIndex(function (x) { return x.id === p.id; }); if (i >= 0) S.pessoas[i] = p; else S.pessoas.push(p); S.pessoaById[p.id] = p; }
+function debounce(fn, ms) { var t; return function () { var a = arguments, me = this; clearTimeout(t); t = setTimeout(function () { fn.apply(me, a); }, ms); }; }
+
+// ---------------- Fotos ----------------
+var _fotosPend = {};
+function garantirFotos(ids) {
+  var faltam = ids.filter(function (id) { return id && S.fotos[id] === undefined && !_fotosPend[id]; });
+  faltam = faltam.filter(function (v, i) { return faltam.indexOf(v) === i; });
+  if (!faltam.length) return Promise.resolve(false);
+  faltam.forEach(function (id) { _fotosPend[id] = true; });
+  var lotes = [];
+  for (var i = 0; i < faltam.length; i += 15) lotes.push(faltam.slice(i, i + 15));
+  return Promise.all(lotes.map(function (l) {
+    return call('fotos', { ids: l }).then(function (m) { l.forEach(function (id) { S.fotos[id] = m[id] || ''; delete _fotosPend[id]; }); })
+      .catch(function () { l.forEach(function (id) { delete _fotosPend[id]; }); });
+  })).then(function () { return true; });
+}
+function fotoDe(p) { return p && p.foto_id ? (S.fotos[p.foto_id] || '') : ''; }
+
+function redimensionar(file, max, tipo) {
+  return new Promise(function (ok, falha) {
+    var fr = new FileReader();
+    fr.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var r = Math.min(1, max / Math.max(img.width, img.height));
+        var c = document.createElement('canvas');
+        c.width = Math.round(img.width * r); c.height = Math.round(img.height * r);
+        var ctx = c.getContext('2d');
+        if (tipo !== 'image/png') { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); }
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        ok(c.toDataURL(tipo || 'image/jpeg', 0.86));
+      };
+      img.onerror = function () { falha(new Error('Não consegui ler essa imagem. Use JPG ou PNG.')); };
+      img.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+function escolherArquivo() {
+  return new Promise(function (ok) {
+    var i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*';
+    i.onchange = function () { if (i.files[0]) ok(i.files[0]); };
+    i.click();
+  });
+}
+function enviarFotoPessoa(p) {
+  return escolherArquivo().then(function (f) { return redimensionar(f, 520); }).then(function (url) {
+    toast('Enviando foto...');
+    return call('enviarFoto', { pessoa_id: p.id, dataUrl: url }).then(function (np) {
+      S.fotos[np.foto_id] = url; atualizarPessoaLocal(np); toast('Foto atualizada'); return np;
+    });
+  });
+}
+
+// ---------------- Navegação ----------------
+function mostrar(v) { $$('.view').forEach(function (x) { x.classList.add('hide'); }); $('#v-' + v).classList.remove('hide'); window.scrollTo(0, 0); }
+$$('[data-voltar]').forEach(function (b) { b.onclick = irInicio; });
+$$('[data-sair]').forEach(function (b) { b.onclick = function () { call('sair').catch(function () {}); guardarSessao(''); PERFIL = null; try { google.accounts.id.disableAutoSelect(); } catch (e) {} mostrarLogin(); }; });
+
+function irInicio() {
+  W = null;
+  $('#home-logo').src = logoSrc();
+  var loc = local(S.config.local_padrao_id) || S.locais[0];
+  $('#home-local').textContent = loc ? loc.nome + ' · ' + loc.cidade : '';
+  var rasc = S.encontros.filter(function (e) { return e.status === 'rascunho'; }).sort(function (a, b) { return b.ordem - a.ordem; })[0];
+  var bc = $('#b-continuar');
+  if (rasc) { bc.classList.remove('hide'); bc.className = 'btn verde'; bc.textContent = 'Continuar Quadrante ' + (rasc.ano || '') + ' (' + rasc.numero + ' EJC)'; bc.onclick = function () { abrirAssistente(rasc.id); }; }
+  else bc.className = 'btn hide';
+  mostrar('home');
+}
+$('#b-novo').onclick = novoQuadrante;
+$('#b-anteriores').onclick = irAnteriores;
+$('#b-pessoas').onclick = irPessoas;
+$('#b-config').onclick = irConfig;
+
+// ---------------- Modal genérico ----------------
+function modal(opts) {
+  var fundo = document.createElement('div'); fundo.className = 'modal-fundo';
+  fundo.innerHTML = '<div class="modal ' + (opts.peq ? 'peq' : '') + '"><div class="modal-cab"><h3>' + esc(opts.titulo) + '</h3><button class="btn link" data-x><svg class="ic" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div><div class="modal-corpo"></div><div class="modal-rod"></div></div>';
+  var corpo = $('.modal-corpo', fundo), rod = $('.modal-rod', fundo);
+  if (typeof opts.corpo === 'string') corpo.innerHTML = opts.corpo; else corpo.appendChild(opts.corpo);
+  function fechar() { fundo.remove(); if (opts.aoFechar) opts.aoFechar(); }
+  (opts.botoes || []).forEach(function (b) {
+    var el = document.createElement('button'); el.className = 'btn ' + (b.cls || ''); el.textContent = b.txt;
+    el.onclick = function () { var r = b.acao ? b.acao(fechar, el) : fechar(); };
+    rod.appendChild(el);
+  });
+  if (!(opts.botoes || []).length) rod.remove();
+  $('[data-x]', fundo).onclick = fechar;
+  fundo.addEventListener('mousedown', function (e) { if (e.target === fundo && !opts.fixo) fechar(); });
+  $('#modais').appendChild(fundo);
+  var f = $('input,select,textarea', corpo); if (f && !opts.semFoco) setTimeout(function () { f.focus(); }, 50);
+  return { fechar: fechar, el: fundo, corpo: corpo };
+}
+function confirmar(msg, txtOk) {
+  return new Promise(function (ok) {
+    modal({ titulo: 'Confirmar', peq: true, corpo: '<p style="margin:0">' + msg + '</p>', semFoco: true, botoes: [
+      { txt: 'Cancelar', acao: function (f) { f(); ok(false); } },
+      { txt: txtOk || 'Confirmar', cls: 'prim', acao: function (f) { f(); ok(true); } }] });
+  });
+}
+
+function pedirSenha(msg, txtOk) {
+  return new Promise(function (ok) {
+    var resolvido = false;
+    var m = modal({ titulo: 'Confirmação com senha', peq: true, corpo: '<p style="margin-top:0">' + msg + '</p><label class="campo"><span>Senha</span><input type="password" id="senha-exc" autocomplete="off"></label>',
+      aoFechar: function () { if (!resolvido) ok(null); },
+      botoes: [{ txt: 'Cancelar' }, { txt: txtOk || 'Confirmar', cls: 'prim', acao: function (f) { var v = $('#senha-exc').value; if (!v) { toast('Digite a senha.', true); return; } resolvido = true; f(); ok(v); } }] });
+    $('#senha-exc').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('.modal-rod .prim', m.el).click(); });
+  });
+}
+
+// ---------------- Seletor de pessoa (busca) ----------------
+function criarPicker(cont, opts) {
+  cont.classList.add('picker');
+  cont.innerHTML = '<input type="search" placeholder="' + esc(opts.placeholder || 'Digite o apelido ou nome para buscar...') + '"><div class="picker-res hide"></div>';
+  var inp = $('input', cont), res = $('.picker-res', cont), sel = 0, itens = [];
+  function buscar() {
+    var q = norm(inp.value);
+    if (q.length < 2) { res.classList.add('hide'); return; }
+    var pal = q.split(/\s+/);
+    itens = S.pessoas.filter(function (p) {
+      if (opts.filtro && !opts.filtro(p)) return false;
+      var t = norm(p.apelido + ' ' + p.nome_completo);
+      return pal.every(function (w) { return t.indexOf(w) >= 0; });
+    }).map(function (p) {
+      var a = norm(p.apelido), n = norm(p.nome_completo), sc = 0;
+      if (a === q) sc += 50; if (a.indexOf(q) === 0) sc += 20; if (n.indexOf(q) === 0) sc += 15;
+      if (p.ativo === 'S') sc += 5; sc += Math.min(((S.resumo[p.id] || {}).ordem || 0) / 4, 6);
+      return { p: p, sc: sc };
+    }).sort(function (x, y) { return y.sc - x.sc; }).slice(0, 8).map(function (x) { return x.p; });
+    sel = 0;
+    var h = itens.map(function (p, i) {
+      var r = S.resumo[p.id];
+      return '<div class="picker-op' + (i === 0 ? ' sel' : '') + '" data-i="' + i + '"><b>' + esc(p.apelido) + '</b> · ' + esc(p.nome_completo) +
+        '<span>' + (r ? 'Já serviu ' + r.n + 'x · último: ' + esc(r.ultimo) : 'Sem histórico') + (p.primeiro_ejc ? ' · 1º EJC: ' + esc(p.primeiro_ejc) : '') + (p.ativo === 'S' ? '' : ' · inativo') + '</span></div>';
+    }).join('');
+    if (opts.permitirNovo !== false) h += '<div class="picker-op novo" data-novo><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Cadastrar nova pessoa "' + esc(inp.value) + '"</div>';
+    res.innerHTML = h; res.classList.remove('hide');
+  }
+  function escolher(i) {
+    var p = itens[i]; res.classList.add('hide'); inp.value = '';
+    if (p) opts.aoEscolher(p);
+  }
+  inp.addEventListener('input', debounce(buscar, 120));
+  inp.addEventListener('keydown', function (e) {
+    var ops = $$('.picker-op', res);
+    if (e.key === 'ArrowDown') { sel = Math.min(sel + 1, ops.length - 1); }
+    else if (e.key === 'ArrowUp') { sel = Math.max(sel - 1, 0); }
+    else if (e.key === 'Enter') { e.preventDefault(); var o = ops[sel]; if (o) o.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); return; }
+    else if (e.key === 'Escape') { res.classList.add('hide'); return; }
+    else return;
+    ops.forEach(function (o, i) { o.classList.toggle('sel', i === sel); });
+  });
+  res.addEventListener('mousedown', function (e) {
+    e.preventDefault();
+    var o = e.target.closest('.picker-op'); if (!o) return;
+    if (o.hasAttribute('data-novo')) {
+      var txt = inp.value; res.classList.add('hide'); inp.value = '';
+      editarPessoa(null, { nome: txt, padrao: opts.novoPadrao, encontrista: opts.novoEncontrista, aoSalvar: function (p, extra) { opts.aoEscolher(p, extra); } });
+    } else escolher(Number(o.getAttribute('data-i')));
+  });
+  inp.addEventListener('blur', function () { setTimeout(function () { res.classList.add('hide'); }, 150); });
+  return { focar: function () { inp.focus(); } };
+}
+
+// ---------------- Editor de pessoa ----------------
+function editarPessoa(p, opts) {
+  opts = opts || {};
+  var novo = !p, mu = !!opts.usuario;
+  p = Object.assign({ ativo: 'S' }, opts.padrao || {}, p || {});
+  if (novo && opts.nome) { var partes = opts.nome.trim().split(/\s+/); if (partes.length > 1) p.nome_completo = opts.nome.trim(); else p.apelido = opts.nome.trim(); }
+  var encOpts = S.encontros.slice().sort(function (a, b) { return a.ordem - b.ordem; }).map(function (e) { return '<option' + (e.numero === p.primeiro_ejc ? ' selected' : '') + '>' + esc(e.numero) + '</option>'; }).join('');
+  if (p.primeiro_ejc && !S.encontros.some(function (e) { return e.numero === p.primeiro_ejc; })) encOpts += '<option selected>' + esc(p.primeiro_ejc) + '</option>';
+  var conj = pessoa(p.conjuge_id);
+  var f = document.createElement('div');
+  f.innerHTML =
+    '<div class="foto-edit"><div class="foto-box" id="pe-foto">' + (fotoDe(p) ? '<img src="' + fotoDe(p) + '">' : 'SEM FOTO') + '</div>' +
+    '<div style="flex:1"><label class="campo"><span>Apelido (nome no crachá) *</span><input type="text" name="apelido"></label>' +
+    '<label class="campo"><span>Nome completo *</span><input type="text" name="nome_completo"></label>' +
+    '<button class="btn peq" type="button" id="pe-trocar"><svg class="ic" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>' + (fotoDe(p) ? 'Trocar foto' : 'Adicionar foto') + '</button>' +
+    (novo ? ' <span class="dica">(você pode escolher a foto agora; ela é enviada ao salvar)</span>' : '') + '</div></div>' +
+    '<div class="grid2">' +
+    '<label class="campo"><span>Celular / WhatsApp</span><input type="tel" name="celular"></label>' +
+    '<label class="campo"><span>Outro telefone</span><input type="tel" name="telefone"></label>' +
+    '<label class="campo"><span>E-mail</span><input type="email" name="email"></label>' +
+    '<label class="campo"><span>Sexo</span><select name="sexo"><option value=""></option><option value="F">Feminino</option><option value="M">Masculino</option></select></label>' +
+    '<label class="campo"><span>Data de nascimento</span><input type="date" name="dt_nasc"></label>' +
+    '<label class="campo"><span>Aniversário (dia/mês)</span><input type="text" name="aniversario" placeholder="dd/mm" maxlength="5"></label>' +
+    '</div>' +
+    '<label class="campo"><span>Endereço (rua, número, bairro - cidade)</span><textarea name="endereco" rows="2"></textarea></label>' +
+    '<div class="grid2">' +
+    '<label class="campo"><span>Primeiro EJC (sai no crachá)</span><select name="primeiro_ejc"><option value=""></option>' + encOpts + '</select></label>' +
+    '<label class="campo"><span>Cônjuge (para casais)</span><div id="pe-conj"></div></label>' +
+    '</div>' +
+    '<div class="grid2"><label class="campo"><span>Roda em que foi encontrista</span><select name="roda_enc"><option value=""></option>' + S.rodas.filter(function (r) { return r.ativa !== 'N'; }).map(function (r) { return '<option>' + esc(r.cor) + '</option>'; }).join('') + '</select></label>' +
+    '<div class="dica" id="pe-roda-info" style="padding-top:22px">' + (novo ? (opts.encontrista ? 'Usada para separar os encontristas por roda no quadrante deste encontro.' : 'A roda é definida quando a pessoa for incluída como encontrista (passo 2 do quadrante).') : 'Carregando...') + '</div></div>' +
+    '<label class="dica" style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="ativo"> Pessoa ativa (ainda participa do movimento)</label>' +
+    (novo ? '' : '<div style="margin-top:14px"><div class="dica" style="font-weight:800;margin-bottom:4px">Histórico no EJC</div><div class="hist" id="pe-hist">Carregando...</div></div>');
+  ['apelido', 'nome_completo', 'celular', 'telefone', 'email', 'sexo', 'dt_nasc', 'aniversario', 'endereco'].forEach(function (k) { $('[name=' + k + ']', f).value = p[k] || ''; });
+  $('[name=ativo]', f).checked = p.ativo !== 'N';
+  $('[name=dt_nasc]', f).onchange = function () { var v = this.value; if (v) $('[name=aniversario]', f).value = v.substr(8, 2) + '/' + v.substr(5, 2); };
+  var conjId = p.conjuge_id || '';
+  function desenharConj() {
+    var c = pessoa(conjId), box = $('#pe-conj', f);
+    if (c) { box.innerHTML = '<div style="display:flex;gap:8px;align-items:center;padding:8px 0"><b>' + esc(c.apelido) + '</b> <span class="dica">' + esc(c.nome_completo) + '</span><button class="btn link perigo" type="button">remover</button></div>'; $('button', box).onclick = function () { conjId = ''; desenharConj(); }; }
+    else criarPicker(box, { placeholder: 'Buscar cônjuge...', permitirNovo: false, aoEscolher: function (x) { conjId = x.id; desenharConj(); } });
+  }
+  desenharConj();
+  var fotoNova = null;
+  $('#pe-trocar', f).onclick = function () {
+    escolherArquivo().then(function (file) { return redimensionar(file, 520); }).then(function (url) {
+      fotoNova = url; $('#pe-foto', f).innerHTML = '<img src="' + url + '">';
+    }).catch(falhou);
+  };
+  var partEnc = null;
+  function setRodaSelect(v) {
+    var sel = $('[name=roda_enc]', f);
+    if (v && !Array.prototype.some.call(sel.options, function (o) { return o.value === v; })) { var o = document.createElement('option'); o.textContent = v; sel.appendChild(o); }
+    sel.value = v || '';
+  }
+  if (opts.roda) setRodaSelect(opts.roda);
+  var histCarregado = novo;
+  function atualizarInfoRoda() {
+    var sel = $('[name=roda_enc]', f), info = $('#pe-roda-info', f);
+    if (!histCarregado) return;
+    if (partEnc) { sel.disabled = false; info.innerHTML = 'Fez o encontro no <b>' + esc(partEnc.numero) + '</b> (' + esc(partEnc.ano) + '). A roda vale para o quadrante desse ano.'; return; }
+    if (opts.encontrista) { sel.disabled = false; info.textContent = 'Usada para separar os encontristas por roda no quadrante deste encontro.'; return; }
+    var pri = $('[name=primeiro_ejc]', f).value;
+    var enc = S.encontros.filter(function (e) { return e.numero === pri; })[0];
+    if (enc) { sel.disabled = false; info.innerHTML = 'Ao escolher a roda, a pessoa fica registrada como encontrista do <b>' + esc(enc.numero) + '</b> (' + esc(enc.ano) + ').'; }
+    else { sel.disabled = true; sel.value = ''; info.textContent = 'Preencha o Primeiro EJC para poder escolher a roda.'; }
+  }
+  $('[name=primeiro_ejc]', f).addEventListener('change', atualizarInfoRoda);
+  atualizarInfoRoda();
+  if (mu) { ['[name=primeiro_ejc]', '#pe-conj', '[name=roda_enc]', '[name=ativo]'].forEach(function (k) { var el = $(k, f); var c = el && el.closest('label'); if (c) c.style.display = 'none'; }); var hb = $('#pe-hist', f); if (hb) hb.parentNode.remove(); histCarregado = false; $('#pe-roda-info', f).style.display = 'none'; }
+  if (!novo && !mu) call('historicoPessoa', { id: p.id }).then(function (h) {
+    var encs = h.filter(function (x) { return x.tipo === 'encontristas'; });
+    partEnc = encs.filter(function (x) { return x.numero === p.primeiro_ejc; })[0] || encs[0] || null;
+    if (partEnc) setRodaSelect(partEnc.roda);
+    histCarregado = true; atualizarInfoRoda();
+
+    $('#pe-hist', f).innerHTML = h.length ? h.map(function (x) { return '<div><b>' + esc(x.numero) + '</b> (' + esc(x.ano) + ') · ' + esc(x.equipe) + (x.cargo && x.cargo !== 'Equipista' ? ' · <b>' + esc(x.cargo) + '</b>' : '') + '</div>'; }).join('') : 'Ainda não participou de nenhum encontro registrado.';
+  }).catch(function () { $('#pe-hist', f).textContent = '-'; });
+
+  modal({ titulo: mu ? 'Atualizar meus dados' : novo ? 'Nova pessoa' : 'Editar: ' + (p.apelido || p.nome_completo), corpo: f, fixo: true, botoes: (novo || mu ? [] : [
+    { txt: '<svg class="ic" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg>Excluir cadastro', cls: 'perigo', acao: function (fechar) {
+      pedirSenha('Excluir o cadastro de <b>' + esc(p.apelido) + '</b>? Só funciona se a pessoa não tiver participado de nenhum encontro.', 'Excluir').then(function (senha) {
+        if (!senha) return;
+        call('excluirPessoa', { id: p.id, senha: senha }).then(function () {
+          S.pessoas = S.pessoas.filter(function (x) { return x.id !== p.id; }); delete S.pessoaById[p.id];
+          fechar(); toast('Cadastro excluído'); if (opts.aoSalvar) opts.aoSalvar(null);
+        }).catch(falhou);
+      });
+    } }]).concat([
+    { txt: 'Cancelar' },
+    { txt: 'Salvar', cls: 'prim', acao: function (fechar, btn) {
+      var d = { id: novo ? undefined : p.id };
+      ['apelido', 'nome_completo', 'celular', 'telefone', 'email', 'sexo', 'dt_nasc', 'aniversario', 'endereco', 'primeiro_ejc'].forEach(function (k) { d[k] = $('[name=' + k + ']', f).value.trim(); });
+      d.ativo = $('[name=ativo]', f).checked ? 'S' : 'N';
+      d.conjuge_id = conjId;
+      if (!d.apelido && !d.nome_completo) { toast('Informe o apelido e o nome completo.', true); return; }
+      if (d.aniversario && !/^\d{2}\/\d{2}$/.test(d.aniversario)) { toast('Aniversário no formato dd/mm (ex.: 15/05).', true); return; }
+      btn.disabled = true; btn.textContent = 'Salvando...';
+      var antigoConj = p.conjuge_id;
+      call(mu ? 'salvarMeuPerfil' : 'salvarPessoa', d).then(function (np) {
+        atualizarPessoaLocal(np);
+        var passos = [];
+        if (mu) { if (fotoNova) passos.push(call('enviarMinhaFoto', { dataUrl: fotoNova }).then(function (x) { S.fotos[x.foto_id] = fotoNova; atualizarPessoaLocal(x); })); return Promise.all(passos).then(function () { return pessoa(np.id); }); }
+        if (conjId && conjId !== antigoConj) passos.push(call('vincularConjuges', { a: np.id, b: conjId }).then(function (ps) { ps.forEach(atualizarPessoaLocal); }));
+        if (fotoNova) passos.push(call('enviarFoto', { pessoa_id: np.id, dataUrl: fotoNova }).then(function (x) { S.fotos[x.foto_id] = fotoNova; atualizarPessoaLocal(x); }));
+        var rodaNova = $('[name=roda_enc]', f).value;
+        var encPri = S.encontros.filter(function (e) { return e.numero === np.primeiro_ejc; })[0];
+        var eqEnc = equipeTipo('encontristas');
+        if (!partEnc && !opts.encontrista && rodaNova && encPri && eqEnc) passos.push(call('salvarParticipacao', { encontro_id: encPri.id, pessoa_id: np.id, equipe_id: eqEnc.id, cargo: 'Equipista', roda: rodaNova }).then(function (pt) {
+          if (W && W.ctx.encontro.id === pt.encontro_id) W.ctx.participacoes.push(pt);
+        }));
+        if (partEnc && rodaNova !== (partEnc.roda || '')) passos.push(call('salvarParticipacao', { id: partEnc.id, roda: rodaNova }).then(function (pt) {
+          if (W) W.ctx.participacoes.forEach(function (x) { if (x.id === pt.id) x.roda = pt.roda; });
+        }));
+        return Promise.all(passos).then(function () { return pessoa(np.id); });
+      }).then(function (np) {
+        fechar(); toast('Cadastro salvo');
+        if (opts.aoSalvar) opts.aoSalvar(np, { roda: $('[name=roda_enc]', f).value });
+      }).catch(function (e) { btn.disabled = false; btn.textContent = 'Salvar'; falhou(e); });
+    } }]) });
+}
+
+/* =========================================================================
+   MONTAGEM DAS PÁGINAS DO QUADRANTE
+   ========================================================================= */
+var MM = { util: 276, cab: 34, cont: 11, sub: 10, linha: 44 };
+
+function cartaoPessoa(p, extra) {
+  extra = extra || {};
+  if (!p) return '<div class="qc vazio"></div>';
+  var f = fotoDe(p);
+  var tels = [p.celular, p.telefone].filter(Boolean).join(' / ');
+  return '<div class="qc"><div class="qc-txt">' +
+    (extra.tag ? '<div class="qc-tag">' + esc(extra.tag) + '</div>' : '') +
+    '<div class="qc-ap">' + esc(p.apelido) + (extra.roda ? '<span class="qc-roda" style="background:' + rodaHex(extra.roda) + '">' + esc(extra.roda) + '</span>' : '') + '</div>' +
+    '<div class="qc-nome">' + esc(p.nome_completo) + '</div>' +
+    (p.endereco ? '<div class="qc-end">' + esc(p.endereco) + '</div>' : '') +
+    (p.email ? '<div class="qc-mail">' + esc(p.email) + '</div>' : '') +
+    '<div class="qc-tel">' + esc(tels) + '</div>' +
+    '<div class="qc-aniv"><span>Aniversário:</span> ' + esc(p.aniversario || '') + '</div>' +
+    '</div><div class="qc-foto">' + (f ? '<img src="' + f + '">' : '<div class="qc-semfoto">FOTO<br>NÃO<br>DISPONÍVEL</div>') + '</div></div>';
+}
+function cartaoCasal(a, b) {
+  if (!b) return cartaoPessoa(a);
+  var f = fotoDe(a) || fotoDe(b);
+  var tels = [a.celular, a.telefone, b.celular, b.telefone].filter(Boolean).filter(function (v, i, l) { return l.indexOf(v) === i; }).join(' / ');
+  function bloco(p) { return '<div class="qc-p"><div class="qc-ap">' + esc(p.apelido) + ' <span style="font-weight:400;color:#333;font-size:7.4pt">' + esc(p.nome_completo) + '</span></div><div class="qc-aniv"><span>Aniversário:</span> ' + esc(p.aniversario || '') + '</div></div>'; }
+  return '<div class="qc qc-casal"><div class="qc-txt">' + bloco(a) + bloco(b) +
+    '<div class="qc-end">' + esc(a.endereco || b.endereco || '') + '</div>' +
+    '<div class="qc-tel">' + esc(tels) + '</div>' +
+    '</div><div class="qc-foto">' + (f ? '<img src="' + f + '">' : '<div class="qc-semfoto">FOTO<br>NÃO<br>DISPONÍVEL</div>') + '</div></div>';
+}
+function cartaoPalestra(pl) {
+  var a = pessoa(pl.palestrante1_id), b = pessoa(pl.palestrante2_id);
+  if (!a && !b) return '<div class="qc"><div class="qc-txt"><div class="qc-tag">' + esc(pl.titulo) + '</div><div class="dica" style="font-size:7pt;color:#aaa">(palestrante a definir)</div></div></div>';
+  if (a && b) {
+    var p = { apelido: a.apelido + ' e ' + b.apelido, nome_completo: a.nome_completo + ' e ' + b.nome_completo, endereco: a.endereco || b.endereco, email: a.email || b.email,
+      celular: [a.celular || a.telefone, b.celular || b.telefone].filter(Boolean).join(' / '), telefone: '', aniversario: [a.aniversario, b.aniversario].filter(Boolean).join(' e '), foto_id: a.foto_id || b.foto_id };
+    return cartaoPessoa(p, { tag: pl.titulo });
+  }
+  return cartaoPessoa(a || b, { tag: pl.titulo });
+}
+
+/** Monta as seções (uma por equipe) do encontro informado. */
+function secoesDoEncontro(ctx, filtroEquipeId) {
+  var secs = [];
+  S.equipes.slice().sort(function (a, b) { return Number(a.ordem) - Number(b.ordem); }).forEach(function (eq) {
+    if (eq.ativa === 'N') return;
+    if (filtroEquipeId && filtroEquipeId !== eq.id) return;
+    var parts = ctx.participacoes.filter(function (p) { return p.equipe_id === eq.id && pessoa(p.pessoa_id); });
+    if (eq.tipo === 'palestrantes' && ctx.palestras.length) {
+      var dias = [];
+      ctx.palestras.slice().sort(function (a, b) { return Number(a.ordem) - Number(b.ordem); }).forEach(function (pl) {
+        var d = dias.filter(function (x) { return x.titulo === (pl.dia || 'Palestras'); })[0];
+        if (!d) { d = { titulo: pl.dia || 'Palestras', cards: [] }; dias.push(d); }
+        d.cards.push(cartaoPalestra(pl));
+      });
+      secs.push({ equipe: eq, titulo: eq.nome, grupos: dias });
+      return;
+    }
+    if (!parts.length) { if (filtroEquipeId) secs.push({ equipe: eq, titulo: eq.nome, grupos: [], vazio: true }); return; }
+    var coords = parts.filter(function (p) { return p.cargo === 'Coordenador'; });
+    var outros = parts.filter(function (p) { return p.cargo !== 'Coordenador'; });
+    var grupos = [];
+    if (eq.tipo === 'casais') {
+      var feitos = {};
+      var casais = function (lista) {
+        var cards = [];
+        lista.map(function (p) { return pessoa(p.pessoa_id); }).sort(ordenarPorNome).forEach(function (a) {
+          if (feitos[a.id]) return;
+          feitos[a.id] = 1;
+          var b = a.conjuge_id && parts.some(function (x) { return x.pessoa_id === a.conjuge_id; }) ? pessoa(a.conjuge_id) : null;
+          if (b) { feitos[b.id] = 1; if (a.sexo === 'F' && b.sexo === 'M') { var t = a; a = b; b = t; } }
+          cards.push(cartaoCasal(a, b));
+        });
+        return cards;
+      };
+      // um casal é coordenador se qualquer um dos dois estiver marcado
+      var idsCoord = {};
+      coords.forEach(function (p) { idsCoord[p.pessoa_id] = 1; var c = pessoa(p.pessoa_id).conjuge_id; if (c) idsCoord[c] = 1; });
+      var lc = parts.filter(function (p) { return idsCoord[p.pessoa_id]; }), lo = parts.filter(function (p) { return !idsCoord[p.pessoa_id]; });
+      if (lc.length) grupos.push({ titulo: 'Coordenadores', cards: casais(lc) });
+      grupos.push({ titulo: lc.length ? 'Equipistas' : null, cards: casais(lo) });
+    } else if (eq.tipo === 'encontristas') {
+      var temRoda = parts.some(function (p) { return p.roda; });
+      if (temRoda) {
+        var porRoda = {};
+        parts.forEach(function (p) { var k = p.roda || 'Sem roda definida'; (porRoda[k] = porRoda[k] || []).push(p); });
+        var ordemRodas = S.rodas.map(function (r) { return r.cor; });
+        Object.keys(porRoda).sort(function (a, b) { var ia = ordemRodas.indexOf(a), ib = ordemRodas.indexOf(b); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); }).forEach(function (k) {
+          grupos.push({ titulo: k === 'Sem roda definida' ? k : 'Roda ' + k, cor: k === 'Sem roda definida' ? null : rodaHex(k),
+            cards: porRoda[k].map(function (p) { return pessoa(p.pessoa_id); }).sort(ordenarPorNome).map(function (p) { return cartaoPessoa(p); }) });
+        });
+      } else grupos.push({ titulo: null, cards: parts.map(function (p) { return pessoa(p.pessoa_id); }).sort(ordenarPorNome).map(function (p) { return cartaoPessoa(p); }) });
+    } else {
+      var cards = function (l) { return l.map(function (p) { return pessoa(p.pessoa_id); }).sort(ordenarPorNome).map(function (p) { return cartaoPessoa(p); }); };
+      var dois = coords.length && outros.length;
+      if (coords.length) grupos.push({ titulo: dois ? 'Coordenadores' : null, cards: cards(coords) });
+      if (outros.length) grupos.push({ titulo: dois ? 'Equipistas' : null, cards: cards(outros) });
+    }
+    secs.push({ equipe: eq, titulo: eq.nome, grupos: grupos });
+  });
+  return secs;
+}
+
+function paginar(sec) {
+  var pags = [], cur, y;
+  var desenho = sec.equipe && sec.equipe.desenho_id ? S.fotos[sec.equipe.desenho_id] : '';
+  function nova(primeira) {
+    cur = { html: primeira ? '<div class="pg-cab"><h2>' + esc(sec.titulo) + '</h2>' + (desenho ? '<img src="' + desenho + '">' : '') + '</div>'
+                             : '<div class="pg-cab cont"><h2>' + esc(sec.titulo) + ' (continuação)</h2></div>' };
+    pags.push(cur); y = primeira ? MM.cab : MM.cont;
+  }
+  nova(true);
+  if (sec.vazio) cur.html += '<div class="vazio" style="font-family:Nunito;color:#9aa1ab;padding-top:30mm">Nenhuma pessoa nesta equipe ainda.</div>';
+  sec.grupos.forEach(function (g) {
+    if (!g.cards.length) return;
+    if (g.titulo) {
+      if (y + MM.sub + MM.linha > MM.util) nova(false);
+      cur.html += '<div class="pg-sub">' + (g.cor ? '<span class="cor-bola" style="background:' + g.cor + '"></span>' : '') + esc(g.titulo) + '</div>'; y += MM.sub;
+    }
+    for (var i = 0; i < g.cards.length; i += 2) {
+      if (y + MM.linha > MM.util) nova(false);
+      cur.html += '<div class="pg-linha">' + g.cards[i] + (g.cards[i + 1] || '<div class="qc vazio"></div>') + '</div>'; y += MM.linha;
+    }
+  });
+  return pags.map(function (p) { return p.html; });
+}
+
+function paginaRosto(enc) {
+  var loc = local(enc.local_id) || {};
+  return '<div class="rosto"><img src="' + logoSrc() + '">' +
+    '<div class="r-num">' + esc(enc.numero) + ' Encontro</div><div class="r-mov">' + esc(S.config.nome_movimento || 'Encontro de Jovens com Cristo') + '</div>' +
+    (enc.tema ? '<div class="r-tema">' + esc(enc.tema) + '</div>' : '') +
+    (enc.lema ? '<div class="r-lema">“' + esc(enc.lema.replace(/^["“]|["”]$/g, '')) + '”</div>' : '') +
+    '<div class="r-local">' + esc(loc.nome || '') + '<br>' + esc(loc.cidade || '') + '</div>' +
+    '<div class="r-data">' + esc(dataExtenso(enc.data)) + '</div></div>';
+}
+
+/** Lista final de páginas (HTML interno de cada .pg). */
+function montarPaginas(ctx, opts) {
+  opts = opts || {};
+  var paginas = [];
+  if (opts.rosto) paginas.push(paginaRosto(ctx.encontro));
+  if (!opts.soRosto) secoesDoEncontro(ctx, opts.equipeId).forEach(function (s) { paginas = paginas.concat(paginar(s)); });
+  var rodape = esc(ctx.encontro.numero) + ' EJC';
+  return paginas.map(function (h, i) { return h + (opts.rosto && i === 0 ? '' : '<div class="pg-rod">' + rodape + ' · ' + (i + 1) + '</div>'); });
+}
+
+/** Crachás: A4 deitado, 2 colunas x 2 linhas, 110,4 x 72,5 mm (igual ao sistema antigo).
+ *  itens = [{ p: pessoa, equipe: 'nome da equipe' }] */
+function folhasCracha(itens, loc, numeroPadrao) {
+  var POS = [[5.0, 4.4], [131.6, 4.4], [5.0, 88.8], [131.6, 88.8]];
+  var pags = [];
+  for (var i = 0; i < itens.length; i += 4) {
+    pags.push(itens.slice(i, i + 4).map(function (it, k) {
+      var p = it.p, num = p.primeiro_ejc || numeroPadrao || '';
+      return '<div class="cr" style="left:' + POS[k][0] + 'mm;top:' + POS[k][1] + 'mm"><i class="m1"></i><i class="m2"></i><i class="m3"></i><i class="m4"></i>' +
+        '<div class="cr-par">' + esc((loc || {}).nome || '') + '</div><div class="cr-enc">' + esc(num) + ' ' + esc(S.config.nome_movimento || 'Encontro de Jovens com Cristo') + '</div>' +
+        '<img src="' + logoSrc() + '"><div class="cr-ap">' + esc(p.apelido) + '</div>' +
+        '<div class="cr-nome">' + esc(p.nome_completo) + '</div><div class="cr-cid">' + esc((loc || {}).cidade || '') + '</div><div class="cr-eq">' + esc(it.equipe || '') + '</div></div>';
+    }).join(''));
+  }
+  return pags;
+}
+function paginasCrachas(ctx, equipeId) {
+  var ordemEq = {}; S.equipes.forEach(function (e) { ordemEq[e.id] = Number(e.ordem) || 0; });
+  var itens = ctx.participacoes.filter(function (p) { return (!equipeId || p.equipe_id === equipeId) && pessoa(p.pessoa_id); })
+    .sort(function (a, b) { return ordemEq[a.equipe_id] - ordemEq[b.equipe_id] || ordenarPorNome(pessoa(a.pessoa_id), pessoa(b.pessoa_id)); })
+    .map(function (pt) { return { p: pessoa(pt.pessoa_id), equipe: (equipe(pt.equipe_id) || {}).nome }; });
+  if (!itens.length) toast('Nenhuma pessoa para imprimir crachá.', true);
+  return folhasCracha(itens, local(ctx.encontro.local_id), ctx.encontro.numero);
+}
+function desenharFolhasPaisagem(cont, paginas, largura) {
+  var e = largura / 1122.5;
+  cont.innerHTML = paginas.map(function (h) {
+    return '<div class="pagina-wrap" style="width:' + largura + 'px;height:' + Math.round(793.7 * e) + 'px"><div class="pgl" style="transform:scale(' + e + ');transform-origin:top left">' + h + '</div></div>';
+  }).join('');
+}
+
+function idsFotosDoCtx(ctx) {
+  var ids = [];
+  ctx.participacoes.forEach(function (p) { var x = pessoa(p.pessoa_id); if (x) { ids.push(x.foto_id); var c = pessoa(x.conjuge_id); if (c) ids.push(c.foto_id); } });
+  ctx.palestras.forEach(function (pl) { [pl.palestrante1_id, pl.palestrante2_id].forEach(function (i) { var x = pessoa(i); if (x) ids.push(x.foto_id); }); });
+  S.equipes.forEach(function (e) { ids.push(e.desenho_id); });
+  if (S.config.logo_id) ids.push(S.config.logo_id);
+  return ids.filter(Boolean);
+}
+
+function desenharPaginas(cont, paginas, largura) {
+  var esc_ = largura / 793.7;
+  cont.innerHTML = paginas.map(function (h) {
+    return '<div class="pagina-wrap" style="width:' + largura + 'px;height:' + Math.round(1122.5 * esc_) + 'px"><div class="pg" style="transform:scale(' + esc_ + ')">' + h + '</div></div>';
+  }).join('');
+}
+
+function imprimir(paginas, paisagem) {
+  var root = $('#print-root');
+  root.className = paisagem ? 'paisagem' : '';
+  var est = $('#estilo-pagina') || document.head.appendChild(Object.assign(document.createElement('style'), { id: 'estilo-pagina' }));
+  est.textContent = '@page{size:A4 ' + (paisagem ? 'landscape' : 'portrait') + ';margin:0}';
+  root.innerHTML = paginas.map(function (h) { return '<div class="' + (paisagem ? 'pgl' : 'pg') + '">' + h + '</div>'; }).join('');
+  var imgs = $$('img', root).filter(function (i) { return !i.complete; });
+  toast('Preparando impressão...');
+  Promise.all(imgs.map(function (i) { return new Promise(function (ok) { i.onload = i.onerror = ok; }); })).then(function () {
+    setTimeout(function () { window.print(); }, 300);
+  });
+}
+
+/* =========================================================================
+   QUADRANTES ANTERIORES + VISUALIZADOR
+   ========================================================================= */
+function irAnteriores() {
+  var l = S.encontros.slice().sort(function (a, b) { return Number(b.ordem) - Number(a.ordem); });
+  $('#lista-anos').innerHTML = l.map(function (e) {
+    return '<button class="ano-card" data-id="' + e.id + '"><div class="ano">Quadrante ' + esc(e.ano || '-') + '</div><div class="num">' + esc(e.numero) + ' Encontro</div>' +
+      (e.status === 'rascunho' ? '<span class="badge amarelo">Em andamento</span>' : '<span class="badge verde">Concluído</span>') +
+      ' <span class="badge">' + (e.total || 0) + ' pessoas</span></button>';
+  }).join('') || '<div class="vazio">Nenhum quadrante ainda.</div>';
+  $$('.ano-card').forEach(function (b) { b.onclick = function () { var e = S.encontros.filter(function (x) { return x.id === b.dataset.id; })[0]; if (e.status === 'rascunho') abrirAssistente(e.id); else visualizar(e.id); }; });
+  mostrar('anteriores');
+}
+
+var VIS = null;
+function visualizar(id, voltar) {
+  var modoUsuario = !PERFIL || PERFIL.papel !== 'admin';
+  $('#vis-editar').classList.toggle('hide', modoUsuario); $('#vis-excluir').classList.toggle('hide', modoUsuario);
+  mostrar('visualizar');
+  $('#vis-paginas').innerHTML = '<div class="vazio"><div class="spin" style="margin:0 auto 10px"></div>Montando o quadrante...</div>';
+  call(modoUsuario ? 'verEncontro' : 'getEncontro', { id: id }).then(function (ctx) {
+    (ctx.pessoas || []).forEach(function (p) { S.pessoaById[p.id] = p; });
+    VIS = ctx;
+    var e = ctx.encontro;
+    $('#vis-titulo').textContent = 'Quadrante ' + (e.ano || '') + ' · ' + e.numero + ' Encontro';
+    $('#vis-sub').textContent = [e.tema, (local(e.local_id) || {}).nome].filter(Boolean).join(' · ');
+    $('#vis-voltar').onclick = voltar || irAnteriores;
+    $('#vis-editar').onclick = function () { confirmar('Abrir o ' + e.numero + ' Encontro para edição?', 'Editar').then(function (s) { if (s) abrirAssistente(e.id); }); };
+    $('#vis-excluir').onclick = function () { excluirQuadrante(e, irAnteriores); };
+    var render = function () { desenharPaginas($('#vis-paginas'), montarPaginas(ctx, { rosto: $('#vis-rosto').checked }), Math.min(860, $('#vis-paginas').clientWidth - 36)); };
+    $('#vis-rosto').onchange = render;
+    $('#vis-imprimir').onclick = function () { imprimir(montarPaginas(ctx, { rosto: $('#vis-rosto').checked })); };
+    render();
+    garantirFotos(idsFotosDoCtx(ctx)).then(function (novas) { if (novas && VIS === ctx) render(); });
+  }).catch(falhou);
+}
+
+function excluirQuadrante(e, depois) {
+  pedirSenha('Excluir o <b>Quadrante ' + esc(e.ano) + ' (' + esc(e.numero) + ' Encontro)</b>?<br><br>Isso apaga o encontro, as equipes montadas e as palestras dele. <b>Não dá para desfazer.</b> Os cadastros das pessoas continuam guardados.', 'Sim, excluir')
+    .then(function (senha) {
+      if (!senha) return;
+      toast('Excluindo...');
+      call('excluirEncontro', { id: e.id, senha: senha }).then(function () {
+        S.encontros = S.encontros.filter(function (x) { return x.id !== e.id; });
+        toast('Quadrante excluído'); W = null; (depois || irInicio)();
+      }).catch(falhou);
+    });
+}
+
+/* =========================================================================
+   CRIAR NOVO QUADRANTE
+   ========================================================================= */
+function novoQuadrante() {
+  var max = S.encontros.reduce(function (m, e) { return Math.max(m, Number(e.ordem) || 0); }, 0);
+  var prox = ROMANOS[max + 1] || '';
+  var locOpts = S.locais.filter(function (l) { return l.ativo !== 'N'; }).map(function (l) { return '<option value="' + l.id + '"' + (l.id === S.config.local_padrao_id ? ' selected' : '') + '>' + esc(l.nome) + ' · ' + esc(l.cidade) + '</option>'; }).join('');
+  var hoje = new Date().toISOString().substr(0, 10);
+  var m = modal({ titulo: 'Criar novo quadrante', peq: true, corpo:
+    '<label class="campo"><span>Número do encontro</span><input type="text" id="nq-num" value="' + prox + '"></label>' +
+    '<label class="campo"><span>Data do encontro</span><input type="date" id="nq-data" value="' + hoje + '"></label>' +
+    '<label class="campo"><span>Local (paróquia)</span><select id="nq-local">' + locOpts + '</select></label>' +
+    '<div class="dica">O ano do quadrante sai da data. Depois você completa tema e lema na primeira etapa.</div>',
+    botoes: [{ txt: 'Cancelar' }, { txt: 'Criar e começar', cls: 'prim', acao: function (fechar, btn) {
+      btn.disabled = true;
+      call('salvarEncontro', { numero: $('#nq-num').value, data: $('#nq-data').value, local_id: $('#nq-local').value, etapa: 0, status: 'rascunho', origem: 'app' })
+        .then(function (e) { e.total = 0; S.encontros.push(e); fechar(); abrirAssistente(e.id); })
+        .catch(function (e) { btn.disabled = false; falhou(e); });
+    } }] });
+}
+
+/* =========================================================================
+   ASSISTENTE PASSO A PASSO
+   ========================================================================= */
+var PASSOS = [
+  { id: 1, nome: 'Dados do Encontro', sub: 'número, data, tema, lema, local',
+    ajuda: 'Aqui ficam as informações gerais do encontro: número (ex.: XXI), data, tema, lema e a paróquia/local.<br><br><b>Onde aparece:</b> na folha de rosto do quadrante, no rodapé de cada página e nos crachás.' },
+  { id: 2, nome: 'Encontristas', sub: 'os jovens que vão fazer o encontro',
+    ajuda: 'Cadastre ou busque os jovens que vão <b>fazer</b> o encontro. Se você já souber a cor da roda de cada um, escolha ao lado do nome.<br><br><b>Onde aparece:</b> é a primeira seção do quadrante. Quando há cor de roda, os encontristas saem agrupados por roda.' },
+  { id: 3, nome: 'Equipes de Trabalho', sub: 'equipistas e coordenadores',
+    ajuda: 'Escolha uma equipe, busque as pessoas e adicione. Marque <b>Coordenador</b> em quem coordena.<br><br><b>Onde aparece:</b> cada equipe ganha sua página no quadrante, com o desenho da equipe, coordenadores primeiro e depois equipistas.<br><br>Equipes novas ou fora de uso se ajustam em <b>Configurações</b>.' },
+  { id: 4, nome: 'Leões de Tráfego', sub: 'casais',
+    ajuda: 'Os Leões de Tráfego são montados em <b>casais</b>. Busque uma pessoa: se o cônjuge já estiver cadastrado, o casal entra junto. Se não, escolha ou cadastre o cônjuge.<br><br><b>Onde aparece:</b> na página dos Leões de Tráfego, com um cartão por casal (Coordenadores e Equipistas).' },
+  { id: 5, nome: 'Palestras', sub: 'temas e palestrantes',
+    ajuda: 'Defina as palestras do encontro (título, dia e ordem) e quem dá cada uma. Uma palestra pode ter até dois palestrantes (ex.: um casal).<br><br><b>Onde aparece:</b> na página de Palestrantes, separada por dia.' },
+  { id: 6, nome: 'Revisão', sub: 'fotos e dados faltando',
+    ajuda: 'Lista quem está no quadrante sem foto, telefone, endereço ou aniversário, para você completar antes de imprimir. Nada aqui é obrigatório: dá para imprimir mesmo com pendências.' },
+  { id: 7, nome: 'Visualizar e Imprimir', sub: 'gerar o PDF final',
+    ajuda: 'Mostra o quadrante completo. Clique em <b>Imprimir / Salvar PDF</b> e, na janela de impressão, escolha <b>Salvar como PDF</b> (ou a impressora), papel <b>A4</b>, margens <b>Nenhuma</b> e marque <b>Gráficos de plano de fundo</b>.' }
+];
+
+function abrirAssistente(id, passo) {
+  mostrar('wiz');
+  $('#wiz-painel').innerHTML = '<div class="vazio"><div class="spin" style="margin:0 auto 10px"></div>Abrindo o encontro...</div>';
+  $('#prev-paginas').innerHTML = '';
+  call('getEncontro', { id: id }).then(function (ctx) {
+    W = { ctx: ctx, passo: 1, equipeSel: null };
+    var et = Number(ctx.encontro.etapa) || 0;
+    W.passo = passo || Math.min(et + 1, 7);
+    $('#wiz-logo').src = logoSrc(); $('#wiz-logo').style.height = '34px';
+    cabecalhoWiz();
+    $('#wiz-excluir').onclick = function () { excluirQuadrante(W.ctx.encontro, irInicio); };
+    irPasso(W.passo);
+    garantirFotos(idsFotosDoCtx(ctx)).then(function (n) { if (n) atualizarPrevia(); });
+  }).catch(falhou);
+}
+function cabecalhoWiz() {
+  var e = W.ctx.encontro;
+  $('#wiz-titulo').textContent = 'Quadrante ' + (e.ano || '') + ' · ' + e.numero + ' Encontro';
+  $('#wiz-sub').textContent = e.status === 'concluido' ? 'Concluído (editando)' : 'Em andamento';
+}
+function etapaFeita() { return Number(W.ctx.encontro.etapa) || 0; }
+function desenharPassos() {
+  var et = etapaFeita();
+  $('#wiz-passos').innerHTML = '<h3>Passo a passo</h3>' + PASSOS.map(function (p) {
+    var bloq = p.id > et + 1, feito = p.id <= et, ativo = p.id === W.passo;
+    return '<button class="passo' + (ativo ? ' ativo' : '') + (feito ? ' feito' : '') + (bloq ? ' bloq' : '') + '" data-p="' + p.id + '"' + (bloq ? ' title="Conclua a etapa anterior para liberar"' : '') + '>' +
+      '<span class="n">' + (feito && !ativo ? '<svg class="ic" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>' : (bloq ? '<svg class="ic" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>' : p.id)) + '</span><span>' + esc(p.nome) + '<small>' + esc(p.sub) + '</small></span></button>';
+  }).join('');
+  $$('.passo', $('#wiz-passos')).forEach(function (b) { b.onclick = function () { var n = Number(b.dataset.p); if (n > etapaFeita() + 1) { toast('Conclua a etapa ' + (n - 1) + ' para liberar esta.'); return; } irPasso(n); }; });
+}
+function irPasso(n) { W.passo = n; desenharPassos(); var p = PASSOS[n - 1]; RENDER[n](cabecalhoPasso(p)); atualizarPrevia(); }
+function cabecalhoPasso(p) {
+  var painel = $('#wiz-painel');
+  painel.innerHTML = '<div class="painel-topo"><h2>' + p.id + '. ' + esc(p.nome) + '</h2><button class="btn peq ajuda"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg>Ajuda</button></div><div id="passo-corpo"></div>';
+  $('.ajuda', painel).onclick = function () { modal({ titulo: 'Para que serve: ' + p.nome, peq: true, corpo: '<div style="line-height:1.55">' + p.ajuda + '</div>', botoes: [{ txt: 'Entendi', cls: 'prim' }] }); };
+  painel.scrollTop = 0;
+  return $('#passo-corpo');
+}
+function salvandoMsg(t) { $('#wiz-salvando').textContent = t || ''; }
+function concluirPasso(n) {
+  var e = W.ctx.encontro;
+  var d = { id: e.id, etapa: Math.max(etapaFeita(), n) };
+  salvandoMsg('Salvando...');
+  return call('salvarEncontro', Object.assign({}, e, d)).then(function (ne) {
+    Object.assign(e, ne); sincEncontroLista(e); salvandoMsg('Tudo salvo');
+    toast('Etapa ' + n + ' concluída');
+    irPasso(Math.min(n + 1, 7));
+  }).catch(falhou);
+}
+function sincEncontroLista(e) { var i = S.encontros.findIndex(function (x) { return x.id === e.id; }); var tot = W ? W.ctx.participacoes.length : 0; e.total = tot; if (i >= 0) S.encontros[i] = Object.assign(S.encontros[i], e); }
+function botaoConcluir(corpo, n, txt) {
+  var r = document.createElement('div'); r.className = 'rodape-passo';
+  r.innerHTML = '<button class="btn verde">' + (txt || 'Salvar e continuar') + '</button>';
+  $('button', r).onclick = function () { concluirPasso(n); };
+  corpo.appendChild(r);
+}
+
+var atualizarPrevia = debounce(function () {
+  if (!W) return;
+  var n = W.passo, opts = {};
+  if (n === 1) opts = { rosto: true, soRosto: true };
+  else if (n === 2) opts = { equipeId: (equipeTipo('encontristas') || {}).id };
+  else if (n === 3) opts = { equipeId: W.equipeSel };
+  else if (n === 4) opts = { equipeId: (equipeTipo('casais') || {}).id };
+  else if (n === 5) opts = { equipeId: (equipeTipo('palestrantes') || {}).id };
+  else opts = { rosto: true };
+  if ((n === 3 && !opts.equipeId)) { $('#prev-paginas').innerHTML = '<div class="vazio">Escolha uma equipe para ver a página.</div>'; $('#prev-info').textContent = ''; return; }
+  var pags = montarPaginas(W.ctx, opts);
+  var larg = Math.max(260, $('#prev-paginas').clientWidth - 4);
+  desenharPaginas($('#prev-paginas'), pags, larg);
+  $('#prev-info').textContent = pags.length + (pags.length === 1 ? ' página' : ' páginas');
+}, 120);
+window.addEventListener('resize', function () { if (W) atualizarPrevia(); });
+
+// ---- operações de participação (compartilhadas) ----
+function partsDaEquipe(eqId) { return W.ctx.participacoes.filter(function (p) { return p.equipe_id === eqId; }); }
+function adicionarParticipacao(p, eqId, extra) {
+  var ja = W.ctx.participacoes.filter(function (x) { return x.pessoa_id === p.id; });
+  if (ja.some(function (x) { return x.equipe_id === eqId; })) { toast(p.apelido + ' já está nesta equipe.'); return Promise.resolve(null); }
+  var conf = ja.length ? confirmar('<b>' + esc(p.apelido) + '</b> já está na equipe <b>' + esc((equipe(ja[0].equipe_id) || {}).nome) + '</b> neste encontro. Adicionar também aqui?', 'Adicionar mesmo assim') : Promise.resolve(true);
+  return conf.then(function (sim) {
+    if (!sim) return null;
+    salvandoMsg('Salvando...');
+    return call('salvarParticipacao', Object.assign({ encontro_id: W.ctx.encontro.id, pessoa_id: p.id, equipe_id: eqId, cargo: 'Equipista', roda: '' }, extra || {})).then(function (np) {
+      W.ctx.participacoes.push(np); salvandoMsg('Tudo salvo'); sincEncontroLista(W.ctx.encontro);
+      garantirFotos([p.foto_id]).then(atualizarPrevia); return np;
+    });
+  }).catch(function (e) { falhou(e); return null; });
+}
+function atualizarParticipacao(part, mud) {
+  salvandoMsg('Salvando...');
+  return call('salvarParticipacao', Object.assign({}, part, mud)).then(function (np) { Object.assign(part, np); salvandoMsg('Tudo salvo'); atualizarPrevia(); }).catch(falhou);
+}
+function removerParticipacao(part) {
+  salvandoMsg('Salvando...');
+  return call('removerParticipacao', { id: part.id }).then(function () {
+    W.ctx.participacoes = W.ctx.participacoes.filter(function (x) { return x.id !== part.id; }); salvandoMsg('Tudo salvo'); sincEncontroLista(W.ctx.encontro); atualizarPrevia();
+  }).catch(falhou);
+}
+function linhaPessoa(p, direita) {
+  var f = fotoDe(p);
+  return '<div class="mini">' + (f ? '<img src="' + f + '">' : (p.foto_id ? '…' : '<svg class="ic" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>')) + '</div><div class="info"><b>' + esc(p.apelido) + '</b><span>' + esc(p.nome_completo) + '</span></div>' + (direita || '');
+}
+
+var RENDER = {};
+
+// ---------- Passo 1: Dados do encontro ----------
+RENDER[1] = function (c) {
+  var e = W.ctx.encontro;
+  var locOpts = S.locais.filter(function (l) { return l.ativo !== 'N' || l.id === e.local_id; }).map(function (l) { return '<option value="' + l.id + '"' + (l.id === e.local_id ? ' selected' : '') + '>' + esc(l.nome) + ' · ' + esc(l.cidade) + '</option>'; }).join('');
+  c.innerHTML = '<p class="painel-desc">Informações gerais que abrem o quadrante.</p><div class="caixa">' +
+    '<div class="grid2"><label class="campo"><span>Número do encontro *</span><input type="text" id="p1-num"></label>' +
+    '<label class="campo"><span>Data do encontro *</span><input type="date" id="p1-data"></label></div>' +
+    '<label class="campo"><span>Tema</span><input type="text" id="p1-tema" placeholder="Ex.: Eis-me aqui, Senhor!"></label>' +
+    '<label class="campo"><span>Lema</span><textarea id="p1-lema" rows="3" placeholder="Ex.: Eis aqui a serva do Senhor..."></textarea></label>' +
+    '<label class="campo"><span>Local (paróquia)</span><div style="display:flex;gap:8px"><select id="p1-local">' + locOpts + '</select><button class="btn peq" id="p1-novolocal" type="button"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Novo local</button></div></label>' +
+    '</div>';
+  $('#p1-num').value = e.numero; $('#p1-data').value = e.data || ''; $('#p1-tema').value = e.tema || ''; $('#p1-lema').value = e.lema || '';
+  var vivo = function () { e.numero = $('#p1-num').value.trim().toUpperCase(); e.data = $('#p1-data').value; e.ano = (e.data || '').substr(0, 4); e.tema = $('#p1-tema').value; e.lema = $('#p1-lema').value; e.local_id = $('#p1-local').value; atualizarPrevia(); };
+  $$('input,textarea,select', c).forEach(function (i) { i.addEventListener('input', vivo); i.addEventListener('change', vivo); });
+  $('#p1-novolocal').onclick = function () {
+    novoLocal(function (l) { var o = document.createElement('option'); o.value = l.id; o.textContent = l.nome + ' · ' + l.cidade; $('#p1-local').appendChild(o); $('#p1-local').value = l.id; vivo(); });
+  };
+  var r = document.createElement('div'); r.className = 'rodape-passo';
+  r.innerHTML = '<button class="btn verde">Salvar e continuar</button>'; c.appendChild(r);
+  $('button', r).onclick = function () {
+    vivo();
+    if (!e.numero || !e.data) { toast('Preencha número e data do encontro.', true); return; }
+    salvandoMsg('Salvando...');
+    call('salvarEncontro', Object.assign({}, e)).then(function (ne) { Object.assign(e, ne); cabecalhoWiz(); concluirPasso(1); }).catch(falhou);
+  };
+};
+function novoLocal(cb) {
+  modal({ titulo: 'Novo local', peq: true, corpo: '<label class="campo"><span>Nome (ex.: Paróquia Bom Jesus)</span><input type="text" id="nl-nome"></label><label class="campo"><span>Cidade</span><input type="text" id="nl-cid" value="Rio Claro - SP"></label>',
+    botoes: [{ txt: 'Cancelar' }, { txt: 'Salvar', cls: 'prim', acao: function (f) {
+      var n = $('#nl-nome').value.trim(); if (!n) return;
+      call('salvarLocal', { nome: n, cidade: $('#nl-cid').value.trim(), ativo: 'S' }).then(function (l) { S.locais.push(l); f(); toast('Local cadastrado'); cb && cb(l); }).catch(falhou);
+    } }] });
+}
+
+// ---------- Passo 2: Encontristas ----------
+RENDER[2] = function (c) {
+  var eq = equipeTipo('encontristas');
+  if (!eq) { c.innerHTML = '<div class="aviso">Não existe equipe do tipo "encontristas" em Configurações.</div>'; return; }
+  var rodas = S.rodas.filter(function (r) { return r.ativa !== 'N' || W.ctx.participacoes.some(function (x) { return x.roda === r.cor; }); });
+  c.innerHTML = '<p class="painel-desc">Busque pelo nome ou cadastre um novo jovem. Quem faz o encontro geralmente ainda não tem cadastro.</p>' +
+    '<div class="caixa"><div style="display:flex;gap:8px"><div id="p2-picker" style="flex:1"></div><button class="btn prim" id="p2-novo"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Novo encontrista</button></div></div>' +
+    '<div style="display:flex;align-items:center;justify-content:space-between;margin:4px 2px 8px"><b id="p2-cont"></b><span class="dica">Roda: opcional</span></div><div class="lista" id="p2-lista"></div>';
+  var padrao = { primeiro_ejc: W.ctx.encontro.numero };
+  function add(p, extra) { adicionarParticipacao(p, eq.id, extra && extra.roda ? { roda: extra.roda } : null).then(function (np) { if (np) { lista(); toast(p.apelido + ' adicionado(a)'); } }); }
+  criarPicker($('#p2-picker'), { aoEscolher: function (p, extra) { add(p, extra); }, novoPadrao: padrao, novoEncontrista: true });
+  $('#p2-novo').onclick = function () { editarPessoa(null, { padrao: padrao, encontrista: true, aoSalvar: add }); };
+  function lista() {
+    var ps = partsDaEquipe(eq.id).slice().sort(function (a, b) { return ordenarPorNome(pessoa(a.pessoa_id) || {}, pessoa(b.pessoa_id) || {}); });
+    $('#p2-cont').textContent = ps.length + ' encontrista' + (ps.length === 1 ? '' : 's');
+    $('#p2-lista').innerHTML = ps.length ? ps.map(function (pt) {
+      var p = pessoa(pt.pessoa_id); if (!p) return '';
+      var sel = '<select data-roda="' + pt.id + '"><option value="">Roda</option>' + rodas.map(function (r) { return '<option' + (r.cor === pt.roda ? ' selected' : '') + '>' + esc(r.cor) + '</option>'; }).join('') + '</select>';
+      return '<div class="item">' + linhaPessoa(p, (pt.roda ? '<span class="cor-bola" style="background:' + rodaHex(pt.roda) + '"></span>' : '') + sel +
+        '<button class="btn peq icone" data-ed="' + p.id + '" title="Editar cadastro"><svg class="ic" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button><button class="btn peq icone perigo" data-rm="' + pt.id + '" title="Remover"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button>') + '</div>';
+    }).join('') : '<div class="vazio">Nenhum encontrista ainda. Use a busca acima.</div>';
+    $$('[data-roda]', c).forEach(function (s) { s.onchange = function () { var pt = W.ctx.participacoes.filter(function (x) { return x.id === s.dataset.roda; })[0]; atualizarParticipacao(pt, { roda: s.value }).then(lista); }; });
+    ligarAcoesLista(c, lista);
+    atualizarPrevia();
+  }
+  lista();
+  botaoConcluir(c, 2);
+};
+function ligarAcoesLista(c, recarregar) {
+  $$('[data-ed]', c).forEach(function (b) { b.onclick = function () { editarPessoa(pessoa(b.dataset.ed), { aoSalvar: function () { recarregar(); } }); }; });
+  $$('[data-rm]', c).forEach(function (b) { b.onclick = function () {
+    var pt = W.ctx.participacoes.filter(function (x) { return x.id === b.dataset.rm; })[0]; var p = pessoa(pt.pessoa_id);
+    confirmar('Remover <b>' + esc(p.apelido) + '</b> deste quadrante? (o cadastro da pessoa continua guardado)', 'Remover').then(function (s) { if (s) removerParticipacao(pt).then(recarregar); });
+  }; });
+}
+
+// ---------- Passo 3: Equipes de trabalho ----------
+RENDER[3] = function (c) {
+  var eqs = S.equipes.filter(function (e) { return e.tipo === 'normal' && e.ativa !== 'N'; }).sort(function (a, b) { return Number(a.ordem) - Number(b.ordem); });
+  if (!W.equipeSel || !eqs.some(function (e) { return e.id === W.equipeSel; })) W.equipeSel = eqs[0] && eqs[0].id;
+  c.innerHTML = '<p class="painel-desc">Escolha a equipe, adicione as pessoas e marque quem coordena.</p><div class="chips" id="p3-chips"></div><div id="p3-eq"></div>';
+  function chips() {
+    $('#p3-chips').innerHTML = eqs.map(function (e) { return '<button class="chip' + (e.id === W.equipeSel ? ' on' : '') + '" data-eq="' + e.id + '">' + esc(e.nome) + '<span class="q">' + partsDaEquipe(e.id).length + '</span></button>'; }).join('');
+    $$('[data-eq]', c).forEach(function (b) { b.onclick = function () { W.equipeSel = b.dataset.eq; chips(); painel(); }; });
+  }
+  function painel() {
+    var eq = equipe(W.equipeSel); if (!eq) return;
+    var box = $('#p3-eq');
+    box.innerHTML = '<div class="caixa"><div style="font-weight:800;margin-bottom:8px">Adicionar em ' + esc(eq.nome) + '</div><div id="p3-picker"></div></div>' +
+      '<div style="margin:4px 2px 8px"><b id="p3-cont"></b></div><div class="lista" id="p3-lista"></div>';
+    criarPicker($('#p3-picker'), { aoEscolher: function (p) { adicionarParticipacao(p, eq.id).then(function (np) { if (np) { lista(); chips(); toast(p.apelido + ' entrou em ' + eq.nome + ''); } }); } });
+    function lista() {
+      var ps = partsDaEquipe(eq.id).slice().sort(function (a, b) { return (a.cargo === 'Coordenador' ? 0 : 1) - (b.cargo === 'Coordenador' ? 0 : 1) || ordenarPorNome(pessoa(a.pessoa_id) || {}, pessoa(b.pessoa_id) || {}); });
+      var nc = ps.filter(function (x) { return x.cargo === 'Coordenador'; }).length;
+      $('#p3-cont').textContent = ps.length + ' pessoa' + (ps.length === 1 ? '' : 's') + (nc ? ' · ' + nc + ' coordenador' + (nc > 1 ? 'es' : '') : '');
+      $('#p3-lista').innerHTML = ps.length ? ps.map(function (pt) {
+        var p = pessoa(pt.pessoa_id); if (!p) return '';
+        return '<div class="item">' + linhaPessoa(p, '<button class="estrela' + (pt.cargo === 'Coordenador' ? ' on' : '') + '" data-co="' + pt.id + '"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>Coordenador</button>' +
+          '<button class="btn peq icone" data-ed="' + p.id + '" title="Editar cadastro"><svg class="ic" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button><button class="btn peq icone perigo" data-rm="' + pt.id + '" title="Remover"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button>') + '</div>';
+      }).join('') : '<div class="vazio">Ninguém nesta equipe ainda.</div>';
+      $$('[data-co]', box).forEach(function (b) { b.onclick = function () { var pt = W.ctx.participacoes.filter(function (x) { return x.id === b.dataset.co; })[0]; atualizarParticipacao(pt, { cargo: pt.cargo === 'Coordenador' ? 'Equipista' : 'Coordenador' }).then(lista); }; });
+      ligarAcoesLista(box, function () { lista(); chips(); });
+      atualizarPrevia();
+    }
+    lista();
+  }
+  chips(); painel();
+  botaoConcluir(c, 3);
+};
+
+// ---------- Passo 4: Leões de tráfego (casais) ----------
+RENDER[4] = function (c) {
+  var eq = equipeTipo('casais');
+  if (!eq) { c.innerHTML = '<div class="aviso">Não existe equipe do tipo "casais" em Configurações.</div>'; return; }
+  c.innerHTML = '<p class="painel-desc">Adicione os casais. Buscando uma pessoa, o cônjuge cadastrado entra junto.</p>' +
+    '<div class="caixa"><div style="font-weight:800;margin-bottom:8px">Adicionar casal</div><div id="p4-picker"></div><div id="p4-par" style="margin-top:10px"></div></div>' +
+    '<div style="margin:4px 2px 8px"><b id="p4-cont"></b></div><div class="lista" id="p4-lista"></div>';
+  function addCasal(a, b) {
+    var passos = Promise.resolve();
+    if (b && (a.conjuge_id !== b.id || b.conjuge_id !== a.id)) passos = call('vincularConjuges', { a: a.id, b: b.id }).then(function (ps) { ps.forEach(atualizarPessoaLocal); });
+    return passos.then(function () { return adicionarParticipacao(a, eq.id); }).then(function () { return b ? adicionarParticipacao(pessoa(b.id), eq.id) : null; })
+      .then(function () { $('#p4-par').innerHTML = ''; lista(); toast('Casal adicionado'); }).catch(falhou);
+  }
+  criarPicker($('#p4-picker'), { placeholder: 'Buscar uma pessoa do casal...', aoEscolher: function (a) {
+    var conj = pessoa(a.conjuge_id);
+    if (conj) { addCasal(a, conj); return; }
+    var box = $('#p4-par');
+    box.innerHTML = '<div class="aviso" style="margin-bottom:8px"><b>' + esc(a.apelido) + '</b> não tem cônjuge cadastrado. Busque o cônjuge abaixo (ou cadastre), ou <button class="btn link" id="p4-sozinho">adicione sem par</button>.</div><div id="p4-picker2"></div>';
+    criarPicker($('#p4-picker2'), { placeholder: 'Buscar cônjuge de ' + a.apelido + '...', aoEscolher: function (b) { addCasal(a, b); } });
+    $('#p4-sozinho').onclick = function () { addCasal(a, null); };
+  } });
+  function pares() {
+    var ps = partsDaEquipe(eq.id), vistos = {}, out = [];
+    ps.forEach(function (pt) {
+      if (vistos[pt.id]) return; vistos[pt.id] = 1;
+      var p = pessoa(pt.pessoa_id); if (!p) return;
+      var ptB = ps.filter(function (x) { return x.pessoa_id === p.conjuge_id && !vistos[x.id]; })[0];
+      if (ptB) vistos[ptB.id] = 1;
+      out.push([pt, ptB]);
+    });
+    return out.sort(function (x, y) { return ((x[0].cargo === 'Coordenador' || (x[1] && x[1].cargo === 'Coordenador')) ? 0 : 1) - ((y[0].cargo === 'Coordenador' || (y[1] && y[1].cargo === 'Coordenador')) ? 0 : 1) || ordenarPorNome(pessoa(x[0].pessoa_id), pessoa(y[0].pessoa_id)); });
+  }
+  function lista() {
+    var ls = pares();
+    var nc = ls.filter(function (x) { return x[0].cargo === 'Coordenador' || (x[1] && x[1].cargo === 'Coordenador'); }).length;
+    $('#p4-cont').textContent = ls.length + ' casa' + (ls.length === 1 ? 'l' : 'is') + (nc ? ' · ' + nc + ' coordenador' + (nc > 1 ? 'es' : '') : '');
+    $('#p4-lista').innerHTML = ls.length ? ls.map(function (par, i) {
+      var a = pessoa(par[0].pessoa_id), b = par[1] ? pessoa(par[1].pessoa_id) : null;
+      var co = par[0].cargo === 'Coordenador' || (par[1] && par[1].cargo === 'Coordenador');
+      var f = fotoDe(a) || fotoDe(b);
+      return '<div class="item"><div class="mini">' + (f ? '<img src="' + f + '">' : '<svg class="ic" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>') + '</div><div class="info"><b>' + esc(a.apelido) + (b ? ' & ' + esc(b.apelido) : ' <span class="badge amarelo">sem par</span>') + '</b><span>' + esc(a.nome_completo) + (b ? ' e ' + esc(b.nome_completo) : '') + '</span></div>' +
+        '<button class="estrela' + (co ? ' on' : '') + '" data-cc="' + i + '"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>Coordenador</button>' +
+        '<button class="btn peq icone" data-ed="' + a.id + '" title="Editar ' + esc(a.apelido) + '"><svg class="ic" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>' + (b ? '<button class="btn peq icone" data-ed="' + b.id + '" title="Editar ' + esc(b.apelido) + '"><svg class="ic" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>' : '') +
+        '<button class="btn peq icone perigo" data-rc="' + i + '" title="Remover casal"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>';
+    }).join('') : '<div class="vazio">Nenhum casal ainda.</div>';
+    $$('[data-cc]', c).forEach(function (bt) { bt.onclick = function () {
+      var par = ls[Number(bt.dataset.cc)], novo = (par[0].cargo === 'Coordenador' || (par[1] && par[1].cargo === 'Coordenador')) ? 'Equipista' : 'Coordenador';
+      Promise.all(par.filter(Boolean).map(function (pt) { return atualizarParticipacao(pt, { cargo: novo }); })).then(lista);
+    }; });
+    $$('[data-rc]', c).forEach(function (bt) { bt.onclick = function () {
+      var par = ls[Number(bt.dataset.rc)];
+      confirmar('Remover este casal do quadrante?', 'Remover').then(function (s) { if (!s) return; Promise.all(par.filter(Boolean).map(removerParticipacao)).then(lista); });
+    }; });
+    $$('[data-ed]', c).forEach(function (b) { b.onclick = function () { editarPessoa(pessoa(b.dataset.ed), { aoSalvar: lista }); }; });
+    atualizarPrevia();
+  }
+  lista();
+  botaoConcluir(c, 4);
+};
+
+// ---------- Passo 5: Palestras ----------
+RENDER[5] = function (c) {
+  c.innerHTML = '<p class="painel-desc">Cada palestra com seu dia, ordem e palestrante(s).</p><div id="p5-topo"></div><div id="p5-lista"></div>' +
+    '<button class="btn" id="p5-add" style="margin-top:6px"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Adicionar palestra</button>';
+  var pal = W.ctx.palestras;
+  function topo() {
+    if (pal.length) { $('#p5-topo').innerHTML = ''; return; }
+    var ant = S.encontros.filter(function (e) { return Number(e.ordem) < Number(W.ctx.encontro.ordem); }).sort(function (a, b) { return b.ordem - a.ordem; })[0];
+    $('#p5-topo').innerHTML = ant ? '<div class="aviso">Nenhuma palestra ainda. <button class="btn peq prim" id="p5-copiar">Copiar as palestras do ' + esc(ant.numero) + ' Encontro</button> <span class="dica">(só os títulos e dias; você escolhe os palestrantes)</span></div>' : '';
+    if (ant) $('#p5-copiar').onclick = function () {
+      this.disabled = true;
+      call('getEncontro', { id: ant.id }).then(function (x) {
+        var lista = x.palestras.slice().sort(function (a, b) { return a.ordem - b.ordem; });
+        return lista.reduce(function (pr, p) { return pr.then(function () { return call('salvarPalestra', { encontro_id: W.ctx.encontro.id, ordem: p.ordem, titulo: p.titulo, dia: p.dia, palestrante1_id: '', palestrante2_id: '' }).then(function (np) { pal.push(np); }); }); }, Promise.resolve());
+      }).then(function () { topo(); lista(); toast('Palestras copiadas'); }).catch(falhou);
+    };
+  }
+  var salvarPal = debounce(function (pl) { salvandoMsg('Salvando...'); call('salvarPalestra', pl).then(function () { salvandoMsg('Tudo salvo'); }).catch(falhou); }, 500);
+  function slot(pl, campo, box) {
+    var p = pessoa(pl[campo]);
+    if (p) {
+      box.innerHTML = '<div class="item" style="border:1px solid var(--borda);border-radius:9px;padding:5px 8px">' + linhaPessoa(p, '<button class="btn peq icone" data-ed="' + p.id + '"><svg class="ic" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button><button class="btn peq icone perigo" type="button"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button>') + '</div>';
+      $('.perigo', box).onclick = function () { pl[campo] = ''; salvarPal(pl); slot(pl, campo, box); atualizarPrevia(); };
+      $('[data-ed]', box).onclick = function () { editarPessoa(p, { aoSalvar: function () { slot(pl, campo, box); atualizarPrevia(); } }); };
+    } else criarPicker(box, { placeholder: campo === 'palestrante1_id' ? 'Palestrante...' : '2º palestrante (opcional)', aoEscolher: function (x) { pl[campo] = x.id; salvarPal(pl); slot(pl, campo, box); garantirFotos([x.foto_id]).then(atualizarPrevia); atualizarPrevia(); } });
+  }
+  function lista() {
+    pal.sort(function (a, b) { return Number(a.ordem) - Number(b.ordem); });
+    var cont = $('#p5-lista'); cont.innerHTML = '';
+    pal.forEach(function (pl) {
+      var d = document.createElement('div'); d.className = 'caixa';
+      d.innerHTML = '<div style="display:grid;grid-template-columns:70px 1fr 130px auto;gap:8px;align-items:end;margin-bottom:10px">' +
+        '<label class="campo" style="margin:0"><span>Ordem</span><input type="number" min="1" data-k="ordem"></label>' +
+        '<label class="campo" style="margin:0"><span>Título da palestra</span><input type="text" data-k="titulo"></label>' +
+        '<label class="campo" style="margin:0"><span>Dia</span><select data-k="dia"><option>Sexta</option><option>Sábado</option><option>Domingo</option></select></label>' +
+        '<button class="btn peq icone perigo" title="Excluir palestra" style="margin-bottom:4px"><svg class="ic" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg></button></div>' +
+        '<div class="grid2"><div data-s="palestrante1_id"></div><div data-s="palestrante2_id"></div></div>';
+      $$('[data-k]', d).forEach(function (i) { i.value = pl[i.dataset.k] || (i.dataset.k === 'dia' ? 'Sábado' : ''); i.addEventListener('input', function () { pl[i.dataset.k] = i.value; salvarPal(pl); atualizarPrevia(); }); });
+      $('.perigo', d).onclick = function () { confirmar('Excluir a palestra "' + esc(pl.titulo) + '"?', 'Excluir').then(function (s) { if (!s) return; call('removerPalestra', { id: pl.id }).then(function () { W.ctx.palestras = pal = pal.filter(function (x) { return x !== pl; }); lista(); topo(); }).catch(falhou); }); };
+      slot(pl, 'palestrante1_id', $('[data-s=palestrante1_id]', d)); slot(pl, 'palestrante2_id', $('[data-s=palestrante2_id]', d));
+      cont.appendChild(d);
+    });
+    atualizarPrevia();
+  }
+  $('#p5-add').onclick = function () {
+    var ord = pal.reduce(function (m, p) { return Math.max(m, Number(p.ordem) || 0); }, 0) + 1;
+    call('salvarPalestra', { encontro_id: W.ctx.encontro.id, ordem: ord, titulo: 'Nova palestra', dia: 'Sábado', palestrante1_id: '', palestrante2_id: '' }).then(function (np) { pal.push(np); topo(); lista(); }).catch(falhou);
+  };
+  topo(); lista();
+  botaoConcluir(c, 5);
+};
+
+// ---------- Passo 6: Revisão ----------
+RENDER[6] = function (c) {
+  function pessoasDoQuadrante() {
+    var ids = {};
+    W.ctx.participacoes.forEach(function (p) { ids[p.pessoa_id] = (equipe(p.equipe_id) || {}).nome; });
+    W.ctx.palestras.forEach(function (pl) { [pl.palestrante1_id, pl.palestrante2_id].forEach(function (i) { if (i) ids[i] = 'Palestrante'; }); });
+    return Object.keys(ids).map(function (id) { return { p: pessoa(id), eq: ids[id] }; }).filter(function (x) { return x.p; });
+  }
+  function desenhar() {
+    var todos = pessoasDoQuadrante();
+    var pend = todos.map(function (x) {
+      var p = x.p, f = [];
+      if (!p.foto_id) f.push('foto'); if (!p.celular && !p.telefone) f.push('telefone'); if (!p.endereco) f.push('endereço'); if (!p.aniversario) f.push('aniversário');
+      return { p: p, eq: x.eq, falta: f };
+    }).filter(function (x) { return x.falta.length; }).sort(function (a, b) { return String(a.eq).localeCompare(b.eq) || ordenarPorNome(a.p, b.p); });
+    var semFoto = pend.filter(function (x) { return x.falta.indexOf('foto') >= 0; }).length;
+    c.innerHTML = '<p class="painel-desc">Confira quem está com informação faltando antes de imprimir.</p>' +
+      (pend.length ? '<div class="aviso"><b>' + pend.length + '</b> de ' + todos.length + ' pessoas com alguma pendência (' + semFoto + ' sem foto). Nada é obrigatório.</div>' : '<div class="ok">Tudo completo! As ' + todos.length + ' pessoas têm foto, telefone, endereço e aniversário.</div>') +
+      '<div class="lista">' + (pend.map(function (x) {
+        return '<div class="item">' + linhaPessoa(x.p, '<span class="dica" style="white-space:nowrap">' + esc(x.eq) + '</span>') + '<div>' + x.falta.map(function (f) { return '<span class="badge verm" style="margin:1px">' + f + '</span>'; }).join(' ') + '</div>' +
+          (x.falta.indexOf('foto') >= 0 ? '<button class="btn peq" data-fo="' + x.p.id + '"><svg class="ic" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>Foto</button>' : '') + '<button class="btn peq icone" data-ed="' + x.p.id + '"><svg class="ic" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button></div>';
+      }).join('') || '<div class="vazio">Nenhuma pendência</div>') + '</div>';
+    $$('[data-fo]', c).forEach(function (b) { b.onclick = function () { enviarFotoPessoa(pessoa(b.dataset.fo)).then(function () { desenhar(); atualizarPrevia(); }).catch(falhou); }; });
+    $$('[data-ed]', c).forEach(function (b) { b.onclick = function () { editarPessoa(pessoa(b.dataset.ed), { aoSalvar: function () { desenhar(); atualizarPrevia(); } }); }; });
+    botaoConcluir(c, 6);
+  }
+  desenhar();
+};
+
+// ---------- Passo 7: Visualizar e imprimir ----------
+RENDER[7] = function (c) {
+  var e = W.ctx.encontro;
+  var n = W.ctx.participacoes.length;
+  c.innerHTML = '<p class="painel-desc">Este é o quadrante completo. Confira na prévia ao lado.</p>' +
+    '<div class="caixa"><div style="font-size:15px;margin-bottom:10px"><b>' + esc(e.numero) + ' Encontro</b> · ' + esc(dataExtenso(e.data)) + '<br><span class="dica">' + n + ' participações · ' + W.ctx.palestras.length + ' palestras</span></div>' +
+    '<label class="dica" style="display:flex;gap:8px;align-items:center;margin-bottom:14px"><input type="checkbox" id="p7-rosto" checked> Incluir folha de rosto (tema e lema)</label>' +
+    '<button class="btn prim" id="p7-imp" style="width:100%;padding:14px;font-size:16px"><svg class="ic" viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Imprimir / Salvar PDF</button>' +
+    '<div class="dica" style="margin-top:12px;line-height:1.55">Na janela que abrir: <b>Destino:</b> Salvar como PDF (ou a impressora) · <b>Papel:</b> A4 · <b>Margens:</b> Nenhuma · marque <b>Gráficos de plano de fundo</b>.</div></div>' +
+    '<div class="caixa"><div style="font-weight:800;margin-bottom:8px">Crachás</div><div class="dica" style="margin-bottom:10px">Mesmo tamanho do sistema antigo: 4 por folha A4 deitada (11 × 7,25 cm), com marcas de corte. O número do encontro no crachá é o <b>primeiro EJC</b> de cada pessoa.</div>' +
+    '<div style="display:flex;gap:8px"><select id="p7-cra"><option value="">Todas as equipes</option>' + S.equipes.slice().sort(function (a, b) { return Number(a.ordem) - Number(b.ordem); }).filter(function (q) { return partsDaEquipe(q.id).length; }).map(function (q) { return '<option value="' + q.id + '">' + esc(q.nome) + ' (' + partsDaEquipe(q.id).length + ')</option>'; }).join('') + '</select><button class="btn" id="p7-cra-imp">Imprimir crachás</button></div></div>' +
+    '<div class="caixa">' + (e.status === 'concluido' ? '<div class="ok" style="margin:0">Este quadrante está concluído e aparece em <b>Quadrantes anteriores</b>.</div>' :
+      '<div style="margin-bottom:10px">Quando estiver tudo certo, marque como concluído. Ele vai para <b>Quadrantes anteriores</b> (dá para editar depois, se precisar).</div><button class="btn verde" id="p7-concluir"><svg class="ic" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>Concluir quadrante</button>') + '</div>' +
+    '<div style="text-align:right"><button class="btn link perigo" id="p7-excluir"><svg class="ic" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg>Excluir este quadrante</button></div>';
+  $('#p7-rosto').onchange = atualizarPrevia;
+  $('#p7-excluir').onclick = function () { excluirQuadrante(e, irInicio); };
+  $('#p7-imp').onclick = function () { imprimir(montarPaginas(W.ctx, { rosto: $('#p7-rosto').checked })); };
+  $('#p7-cra-imp').onclick = function () { var pc = paginasCrachas(W.ctx, $('#p7-cra').value); if (pc.length) imprimir(pc, true); };
+  var bc = $('#p7-concluir');
+  if (bc) bc.onclick = function () {
+    call('salvarEncontro', Object.assign({}, e, { status: 'concluido', etapa: 7 })).then(function (ne) { Object.assign(e, ne); sincEncontroLista(e); cabecalhoWiz(); desenharPassos(); RENDER[7](cabecalhoPasso(PASSOS[6])); toast('Quadrante concluído'); }).catch(falhou);
+  };
+};
+// a prévia do passo 7 respeita o checkbox da folha de rosto
+var _prevOrig = atualizarPrevia;
+atualizarPrevia = debounce(function () {
+  if (W && W.passo === 7 && $('#p7-rosto') && !$('#p7-rosto').checked) {
+    var pags = montarPaginas(W.ctx, {}); desenharPaginas($('#prev-paginas'), pags, Math.max(260, $('#prev-paginas').clientWidth - 4)); $('#prev-info').textContent = pags.length + ' páginas'; return;
+  }
+  _prevOrig();
+}, 60);
+
+/* =========================================================================
+   CADASTRO DE PESSOAS
+   ========================================================================= */
+function irPessoas() {
+  mostrar('pessoas');
+  var render = function () {
+    var q = norm($('#pes-busca').value), so = $('#pes-ativos').checked;
+    var l = S.pessoas.filter(function (p) { return (!so || p.ativo === 'S') && (!q || q.split(/\s+/).every(function (w) { return norm(p.apelido + ' ' + p.nome_completo).indexOf(w) >= 0; })); }).sort(ordenarPorNome);
+    $('#pes-info').textContent = l.length + ' pessoa' + (l.length === 1 ? '' : 's') + (l.length > 100 ? ' (mostrando 100, refine a busca)' : '');
+    $('#pes-lista').innerHTML = l.slice(0, 100).map(function (p) {
+      var r = S.resumo[p.id];
+      return '<div class="item" style="cursor:pointer" data-id="' + p.id + '">' + linhaPessoa(p, '<span class="dica" style="text-align:right">' + (r ? esc(r.ultimo) : '') + '</span>' + (p.ativo === 'S' ? '<span class="badge verde">ativo</span>' : '<span class="badge">inativo</span>')) + '</div>';
+    }).join('') || '<div class="vazio">Ninguém encontrado.</div>';
+    $$('#pes-lista .item').forEach(function (it) { it.onclick = function () { editarPessoa(pessoa(it.dataset.id), { aoSalvar: render }); }; });
+  };
+  $('#pes-busca').oninput = debounce(render, 150);
+  $('#pes-ativos').onchange = render;
+  $('#pes-nova').onclick = function () { editarPessoa(null, { aoSalvar: render }); };
+  render();
+  setTimeout(function () { $('#pes-busca').focus(); }, 50);
+}
+
+/* =========================================================================
+   CONFIGURAÇÕES
+   ========================================================================= */
+var CFG_ABA = 'locais';
+function irConfig() {
+  mostrar('config');
+  var abas = [['locais', 'Locais / Paróquias'], ['equipes', 'Equipes'], ['rodas', 'Cores das rodas'], ['importar', 'Importar fotos'], ['geral', 'Logo e geral'], ['crachas', 'Crachás'], ['contas', 'Contas de acesso']];
+  $('#cfg-abas').innerHTML = abas.map(function (a) { return '<button class="chip' + (a[0] === CFG_ABA ? ' on' : '') + '" data-a="' + a[0] + '">' + a[1] + '</button>'; }).join('');
+  $$('#cfg-abas .chip').forEach(function (b) { b.onclick = function () { CFG_ABA = b.dataset.a; irConfig(); }; });
+  CFG[CFG_ABA]($('#cfg-corpo'));
+}
+var CFG = {};
+CFG.locais = function (c) {
+  c.innerHTML = '<div class="caixa"><p class="dica" style="margin-top:0">O local escolhido como <b>padrão</b> aparece na tela inicial e vem marcado nos novos quadrantes.</p><table class="tab"><tr><th>Nome</th><th>Cidade</th><th>Ativo</th><th>Padrão</th><th></th></tr>' +
+    S.locais.map(function (l) { return '<tr data-id="' + l.id + '"><td><input type="text" data-k="nome" value="' + esc(l.nome) + '"></td><td><input type="text" data-k="cidade" value="' + esc(l.cidade) + '"></td><td><input type="checkbox" data-k="ativo"' + (l.ativo !== 'N' ? ' checked' : '') + '></td><td><input type="radio" name="lp"' + (l.id === S.config.local_padrao_id ? ' checked' : '') + '></td><td><button class="btn peq">Salvar</button></td></tr>'; }).join('') +
+    '</table><button class="btn" id="cf-novolocal" style="margin-top:10px"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Novo local</button></div>';
+  $$('tr[data-id]', c).forEach(function (tr) {
+    $('button', tr).onclick = function () {
+      var l = local(tr.dataset.id); l.nome = $('[data-k=nome]', tr).value; l.cidade = $('[data-k=cidade]', tr).value; l.ativo = $('[data-k=ativo]', tr).checked ? 'S' : 'N';
+      call('salvarLocal', l).then(function () { toast('Local salvo'); }).catch(falhou);
+    };
+    $('[name=lp]', tr).onchange = function () { call('salvarConfig', { local_padrao_id: tr.dataset.id }).then(function (cf) { S.config = cf; toast('Local padrão definido'); }).catch(falhou); };
+  });
+  $('#cf-novolocal').onclick = function () { novoLocal(function () { irConfig(); }); };
+};
+CFG.equipes = function (c) {
+  var eqs = S.equipes.slice().sort(function (a, b) { return Number(a.ordem) - Number(b.ordem); });
+  garantirFotos(eqs.map(function (e) { return e.desenho_id; })).then(function (n) { if (n && CFG_ABA === 'equipes') irConfig(); });
+  c.innerHTML = '<div class="caixa"><p class="dica" style="margin-top:0"><b>Ordem</b> = ordem das páginas no quadrante. <b>Tipo</b>: normal, encontristas, casais (Leões) ou palestrantes. Desmarque <b>Ativa</b> para tirar uma equipe sem perder o histórico.</p><table class="tab"><tr><th style="width:70px">Ordem</th><th>Equipe</th><th>Tipo</th><th>Desenho</th><th>Ativa</th><th></th></tr>' +
+    eqs.map(function (e) { var d = e.desenho_id && S.fotos[e.desenho_id];
+      return '<tr data-id="' + e.id + '"><td><input type="number" data-k="ordem" value="' + esc(e.ordem) + '"></td><td><input type="text" data-k="nome" value="' + esc(e.nome) + '"></td><td><select data-k="tipo">' + ['normal', 'encontristas', 'casais', 'palestrantes'].map(function (t) { return '<option' + (t === e.tipo ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select></td>' +
+        '<td><div style="display:flex;align-items:center;gap:6px">' + (d ? '<img src="' + d + '" style="height:36px;max-width:60px;object-fit:contain">' : '<span class="dica">-</span>') + '<button class="btn peq" data-des>Trocar</button></div></td>' +
+        '<td><input type="checkbox" data-k="ativa"' + (e.ativa !== 'N' ? ' checked' : '') + '></td><td><button class="btn peq" data-salvar>Salvar</button></td></tr>'; }).join('') +
+    '</table><button class="btn" id="cf-novaeq" style="margin-top:10px"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Nova equipe</button></div>';
+  $$('tr[data-id]', c).forEach(function (tr) {
+    var e = equipe(tr.dataset.id);
+    $('[data-salvar]', tr).onclick = function () {
+      e.ordem = $('[data-k=ordem]', tr).value; e.nome = $('[data-k=nome]', tr).value; e.tipo = $('[data-k=tipo]', tr).value; e.ativa = $('[data-k=ativa]', tr).checked ? 'S' : 'N';
+      call('salvarEquipe', e).then(function () { toast('Equipe salva'); }).catch(falhou);
+    };
+    $('[data-des]', tr).onclick = function () {
+      escolherArquivo().then(function (f) { return redimensionar(f, 500, 'image/png'); }).then(function (url) {
+        return call('enviarDesenho', { equipe_id: e.id, dataUrl: url }).then(function (ne) { S.fotos[ne.desenho_id] = url; Object.assign(e, ne); toast('Desenho atualizado'); irConfig(); });
+      }).catch(falhou);
+    };
+  });
+  $('#cf-novaeq').onclick = function () {
+    var ord = eqs.reduce(function (m, e) { return Math.max(m, Number(e.ordem) || 0); }, 0) + 1;
+    call('salvarEquipe', { nome: 'Nova equipe', ordem: ord, tipo: 'normal', ativa: 'S', desenho_id: '' }).then(function (e) { S.equipes.push(e); irConfig(); }).catch(falhou);
+  };
+};
+CFG.rodas = function (c) {
+  c.innerHTML = '<div class="caixa"><p class="dica" style="margin-top:0">Se uma cor mudar (ex.: Marrom virou Laranja), <b>desative a antiga e crie a nova</b>. Assim o histórico dos anos anteriores continua com a cor certa.</p><table class="tab"><tr><th>Cor</th><th>Tom</th><th>Ativa</th><th></th></tr>' +
+    S.rodas.map(function (r) { return '<tr data-id="' + r.id + '"><td><input type="text" data-k="cor" value="' + esc(r.cor) + '"></td><td><input type="color" data-k="hex" value="' + esc(r.hex || '#cccccc') + '"></td><td><input type="checkbox" data-k="ativa"' + (r.ativa !== 'N' ? ' checked' : '') + '></td><td><button class="btn peq">Salvar</button></td></tr>'; }).join('') +
+    '</table><button class="btn" id="cf-novaroda" style="margin-top:10px"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Nova cor</button></div>';
+  $$('tr[data-id]', c).forEach(function (tr) {
+    $('button', tr).onclick = function () {
+      var r = S.rodas.filter(function (x) { return x.id === tr.dataset.id; })[0];
+      r.cor = $('[data-k=cor]', tr).value; r.hex = $('[data-k=hex]', tr).value; r.ativa = $('[data-k=ativa]', tr).checked ? 'S' : 'N';
+      call('salvarRoda', r).then(function () { toast('Cor salva'); }).catch(falhou);
+    };
+  });
+  $('#cf-novaroda').onclick = function () { call('salvarRoda', { cor: 'Nova cor', hex: '#888888', ativa: 'S' }).then(function (r) { S.rodas.push(r); irConfig(); }).catch(falhou); };
+};
+CFG.importar = function (c) {
+  var comFoto = S.pessoas.filter(function (p) { return p.foto_id; }).length;
+  c.innerHTML =
+    '<div class="caixa"><div style="font-weight:800;margin-bottom:6px">Fotos das pessoas (do sistema antigo)</div>' +
+    '<div class="dica" style="margin-bottom:10px;line-height:1.5">Selecione as fotos da pasta antiga (ex.: <b>FOTOS\\QUADRANTE</b>, depois <b>FOTOS\\LEÕES</b>). O nome do arquivo precisa ser o <b>número da pessoa</b> (ex.: <code>1204.jpg</code>), como no sistema antigo. O app reduz cada foto (fica leve, mas boa para impressão) e liga à pessoa automaticamente.<br>Hoje: <b>' + comFoto + '</b> de ' + S.pessoas.length + ' pessoas com foto.</div>' +
+    '<label class="dica" style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><input type="checkbox" id="imp-subst"> Substituir a foto de quem já tem foto</label>' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn prim" id="imp-pasta">Selecionar uma pasta</button><button class="btn" id="imp-arqs">Selecionar arquivos</button></div>' +
+    '<div id="imp-prog" style="margin-top:12px"></div></div>' +
+    '<div class="caixa"><div style="font-weight:800;margin-bottom:6px">Desenhos das equipes</div>' +
+    '<div class="dica" style="margin-bottom:10px">Selecione os desenhos da pasta <b>FOTOS\\EQUIPES</b>. O nome do arquivo precisa ser o nome da equipe (ex.: <code>Banda.jpg</code>). Arquivos com outros nomes são ignorados.</div>' +
+    '<button class="btn" id="imp-eq">Selecionar desenhos</button><div id="imp-eq-prog" style="margin-top:12px"></div></div>';
+  function escolher(pasta, cb) {
+    var i = document.createElement('input'); i.type = 'file'; i.multiple = true; i.accept = 'image/*';
+    if (pasta) { i.setAttribute('webkitdirectory', ''); i.setAttribute('directory', ''); }
+    i.onchange = function () { cb(Array.prototype.slice.call(i.files)); }; i.click();
+  }
+  function lote(lista, trabalhador, prog, fim) {
+    var n = 0, ok = 0, erro = 0, total = lista.length, idx = 0;
+    function prox() {
+      if (idx >= lista.length) return Promise.resolve();
+      var item = lista[idx++];
+      return trabalhador(item).then(function () { ok++; }, function (e) { erro++; console.warn(e); }).then(function () { n++; prog(n, total, ok, erro); return prox(); });
+    }
+    return Promise.all([prox(), prox(), prox()]).then(function () { fim(ok, erro); });
+  }
+  function importarPessoas(files) {
+    var subst = $('#imp-subst').checked, ign = 0, lista = [];
+    files.forEach(function (f) {
+      var m = f.name.match(/^(\d+)\.(jpe?g|png)$/i);
+      var p = m && pessoa(m[1]);
+      if (!p || (p.foto_id && !subst)) { ign++; return; }
+      lista.push({ f: f, p: p });
+    });
+    var box = $('#imp-prog');
+    if (!lista.length) { box.innerHTML = '<div class="aviso">Nenhuma foto nova para importar (' + ign + ' ignoradas: nome fora do padrão, pessoa inexistente ou já com foto).</div>'; return; }
+    box.innerHTML = '<div class="aviso">Enviando... não feche esta página. <b id="imp-n">0</b> / ' + lista.length + '</div>';
+    lote(lista, function (it) {
+      return redimensionar(it.f, 520).then(function (url) {
+        return call('enviarFoto', { pessoa_id: it.p.id, dataUrl: url }).then(function (np) { S.fotos[np.foto_id] = url; atualizarPessoaLocal(np); });
+      });
+    }, function (n) { var e = $('#imp-n'); if (e) e.textContent = n; }, function (ok, erro) {
+      box.innerHTML = '<div class="ok">' + ok + ' fotos importadas' + (erro ? ' · ' + erro + ' com erro' : '') + ' · ' + ign + ' ignoradas.</div>';
+    });
+  }
+  $('#imp-pasta').onclick = function () { escolher(true, importarPessoas); };
+  $('#imp-arqs').onclick = function () { escolher(false, importarPessoas); };
+  $('#imp-eq').onclick = function () {
+    escolher(false, function (files) {
+      var limpa = function (s) { return norm(s).replace(/[^a-z0-9]+/g, ''); };
+      var lista = [];
+      files.forEach(function (f) {
+        var base = limpa(f.name.replace(/\.[^.]+$/, ''));
+        var eq = S.equipes.filter(function (e) { return limpa(e.nome) === base; })[0];
+        if (eq) lista.push({ f: f, e: eq });
+      });
+      var box = $('#imp-eq-prog');
+      if (!lista.length) { box.innerHTML = '<div class="aviso">Nenhum arquivo com nome de equipe.</div>'; return; }
+      box.innerHTML = '<div class="aviso">Enviando ' + lista.length + ' desenhos...</div>';
+      lote(lista, function (it) {
+        return redimensionar(it.f, 500).then(function (url) { return call('enviarDesenho', { equipe_id: it.e.id, dataUrl: url }).then(function (ne) { S.fotos[ne.desenho_id] = url; Object.assign(it.e, ne); }); });
+      }, function () {}, function (ok, erro) { box.innerHTML = '<div class="ok">' + ok + ' desenhos importados' + (erro ? ' · ' + erro + ' com erro' : '') + '.</div>'; });
+    });
+  };
+};
+var CRA = { encId: null, ctx: null, lista: [] };
+CFG.crachas = function (c) {
+  var encs = S.encontros.slice().sort(function (a, b) { return b.ordem - a.ordem; });
+  if (!CRA.encId && encs[0]) CRA.encId = encs[0].id;
+  c.innerHTML =
+    '<div class="caixa"><div class="grid2" style="align-items:end">' +
+      '<label class="campo"><span>Encontro de referência</span><select id="cr-enc">' + encs.map(function (e) { return '<option value="' + e.id + '"' + (e.id === CRA.encId ? ' selected' : '') + '>' + esc(e.numero) + ' Encontro (' + esc(e.ano) + ')</option>'; }).join('') + '</select></label>' +
+      '<div class="dica" style="margin-bottom:14px">Define a paróquia do crachá e de qual equipe cada pessoa aparece. O número do encontro impresso é sempre o <b>primeiro EJC</b> da pessoa.</div>' +
+    '</div>' +
+    '<label class="campo"><span>Adicionar pessoa pelo nome</span><div id="cr-picker"></div></label></div>' +
+    '<div class="caixa"><div style="font-weight:800;margin-bottom:10px">Filtros rápidos <span class="dica" style="font-weight:600">(adicionam várias pessoas de uma vez)</span></div>' +
+      '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0 10px">' +
+        '<label class="campo"><span>Equipe</span><select id="cr-f-eq"></select></label>' +
+        '<label class="campo"><span>Função</span><select id="cr-f-cargo"><option value="">Todas</option><option value="Coordenador">Só coordenadores</option><option value="Equipista">Só equipistas</option></select></label>' +
+        '<label class="campo"><span>Roda</span><select id="cr-f-roda"></select></label>' +
+        '<label class="campo"><span>Primeiro EJC</span><select id="cr-f-pri"></select></label>' +
+      '</div>' +
+      '<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><label class="dica" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="cr-f-ativo"> Só pessoas ativas</label>' +
+      '<label class="dica" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="cr-f-semdup" checked> Não repetir quem já está na lista</label>' +
+      '<div style="flex:1"></div><button class="btn prim" id="cr-f-add">Adicionar</button></div></div>' +
+    '<div class="caixa"><div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><b id="cr-cont" style="flex:1"></b>' +
+      '<select id="cr-ordem" style="width:auto"><option value="">Ordem: como foram adicionados</option><option value="nome">Ordem: por nome</option><option value="equipe">Ordem: por equipe</option></select>' +
+      '<button class="btn peq" id="cr-limpar">Limpar lista</button><button class="btn peq prim" id="cr-imp"><svg class="ic" viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Imprimir crachás</button></div>' +
+      '<div class="chips" id="cr-sel" style="max-height:170px;overflow:auto"></div></div>' +
+    '<div id="cr-prev" style="background:#e9ecf1;border-radius:12px;padding:14px"></div>';
+
+  function itens() {
+    var ordemEq = {}; S.equipes.forEach(function (e) { ordemEq[e.nome] = Number(e.ordem) || 0; });
+    var l = CRA.lista.map(function (x) { return { p: pessoa(x.id), equipe: x.equipe }; }).filter(function (x) { return x.p; });
+    var o = $('#cr-ordem').value;
+    if (o === 'nome') l.sort(function (a, b) { return ordenarPorNome(a.p, b.p); });
+    if (o === 'equipe') l.sort(function (a, b) { return (ordemEq[a.equipe] || 999) - (ordemEq[b.equipe] || 999) || ordenarPorNome(a.p, b.p); });
+    return l;
+  }
+  function equipeNoEncontro(pid) {
+    if (!CRA.ctx) return '';
+    var pt = CRA.ctx.participacoes.filter(function (x) { return x.pessoa_id === pid; })[0];
+    if (pt) return (equipe(pt.equipe_id) || {}).nome || '';
+    return CRA.ctx.palestras.some(function (pl) { return pl.palestrante1_id === pid || pl.palestrante2_id === pid; }) ? 'Palestrantes' : '';
+  }
+  function candidatos() {
+    if (!CRA.ctx) return [];
+    var fe = $('#cr-f-eq').value, fc = $('#cr-f-cargo').value, fr = $('#cr-f-roda').value, fp = $('#cr-f-pri').value, fa = $('#cr-f-ativo').checked;
+    var vistos = {}, out = [];
+    CRA.ctx.participacoes.forEach(function (pt) {
+      var p = pessoa(pt.pessoa_id); if (!p || vistos[p.id]) return;
+      if (fe && fe !== 'pal' && pt.equipe_id !== fe) return;
+      if (fe === 'pal') return;
+      if (fc && pt.cargo !== fc) return;
+      if (fr && pt.roda !== fr) return;
+      if (fp && p.primeiro_ejc !== fp) return;
+      if (fa && p.ativo === 'N') return;
+      vistos[p.id] = 1; out.push({ id: p.id, equipe: (equipe(pt.equipe_id) || {}).nome || '' });
+    });
+    if (!fe || fe === 'pal') CRA.ctx.palestras.forEach(function (pl) {
+      if (fc || fr) return;
+      [pl.palestrante1_id, pl.palestrante2_id].forEach(function (i) {
+        var p = pessoa(i); if (!p || vistos[p.id]) return;
+        if (fp && p.primeiro_ejc !== fp) return; if (fa && p.ativo === 'N') return;
+        vistos[p.id] = 1; out.push({ id: p.id, equipe: 'Palestrantes' });
+      });
+    });
+    var ordemEq = {}; S.equipes.forEach(function (e) { ordemEq[e.nome] = Number(e.ordem) || 0; });
+    out.sort(function (a, b) { return (ordemEq[a.equipe] || 999) - (ordemEq[b.equipe] || 999) || ordenarPorNome(pessoa(a.id), pessoa(b.id)); });
+    if ($('#cr-f-semdup').checked) out = out.filter(function (x) { return !CRA.lista.some(function (y) { return y.id === x.id; }); });
+    return out;
+  }
+  function atualizarBotao() { var n = candidatos().length; var b = $('#cr-f-add'); b.textContent = n ? 'Adicionar ' + n + (n === 1 ? ' pessoa' : ' pessoas') : 'Nenhuma pessoa com esses filtros'; b.disabled = !n; }
+  function preencherFiltros() {
+    var ctx = CRA.ctx || { participacoes: [], palestras: [] };
+    var cont = {}; ctx.participacoes.forEach(function (pt) { cont[pt.equipe_id] = (cont[pt.equipe_id] || 0) + 1; });
+    $('#cr-f-eq').innerHTML = '<option value="">Todas</option>' + S.equipes.slice().sort(function (a, b) { return a.ordem - b.ordem; }).filter(function (e) { return cont[e.id]; }).map(function (e) { return '<option value="' + e.id + '">' + esc(e.nome) + ' (' + cont[e.id] + ')</option>'; }).join('') + (ctx.palestras.length ? '<option value="pal">Palestrantes</option>' : '');
+    var rodas = {}; ctx.participacoes.forEach(function (pt) { if (pt.roda) rodas[pt.roda] = 1; });
+    $('#cr-f-roda').innerHTML = '<option value="">Todas</option>' + Object.keys(rodas).map(function (r) { return '<option>' + esc(r) + '</option>'; }).join('');
+    var pri = {}; ctx.participacoes.forEach(function (pt) { var p = pessoa(pt.pessoa_id); if (p && p.primeiro_ejc) pri[p.primeiro_ejc] = 1; });
+    var ordemR = function (r) { var e = S.encontros.filter(function (x) { return x.numero === r; })[0]; return e ? e.ordem : 0; };
+    $('#cr-f-pri').innerHTML = '<option value="">Qualquer</option>' + Object.keys(pri).sort(function (a, b) { return ordemR(b) - ordemR(a); }).map(function (r) { return '<option>' + esc(r) + '</option>'; }).join('');
+    atualizarBotao();
+  }
+  var redesenhar = debounce(function () {
+    var l = itens();
+    $('#cr-cont').textContent = l.length + (l.length === 1 ? ' crachá' : ' crachás') + ' · ' + Math.ceil(l.length / 4) + (Math.ceil(l.length / 4) === 1 ? ' folha' : ' folhas');
+    $('#cr-sel').innerHTML = CRA.lista.map(function (x, i) { var p = pessoa(x.id); return p ? '<span class="chip" style="cursor:default">' + esc(p.apelido) + (x.equipe ? ' <span class="dica">· ' + esc(x.equipe) + '</span>' : '') + ' <button class="btn link perigo" data-tira="' + i + '" style="padding:0 2px"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button></span>' : ''; }).join('') || '<span class="dica">Nenhum nome na lista. Use a busca ou os filtros acima.</span>';
+    $$('[data-tira]', c).forEach(function (b) { b.onclick = function () { CRA.lista.splice(Number(b.dataset.tira), 1); redesenhar(); atualizarBotao(); }; });
+    var enc = CRA.ctx ? CRA.ctx.encontro : {};
+    var pags = folhasCracha(l, local(enc.local_id) || local(S.config.local_padrao_id), enc.numero);
+    if (pags.length) desenharFolhasPaisagem($('#cr-prev'), pags, Math.min(900, $('#cr-prev').clientWidth - 28));
+    else $('#cr-prev').innerHTML = '<div class="vazio">A prévia dos crachás aparece aqui.</div>';
+  }, 120);
+  function carregarEncontro() {
+    CRA.ctx = null; preencherFiltros();
+    $('#cr-f-add').textContent = 'Carregando...';
+    call('getEncontro', { id: CRA.encId }).then(function (ctx) {
+      CRA.ctx = ctx;
+      CRA.lista.forEach(function (x) { x.equipe = equipeNoEncontro(x.id); });
+      preencherFiltros(); redesenhar();
+    }).catch(falhou);
+  }
+  criarPicker($('#cr-picker'), { permitirNovo: false, placeholder: 'Digite o apelido ou nome...', aoEscolher: function (p) {
+    if (CRA.lista.some(function (x) { return x.id === p.id; })) { toast(p.apelido + ' já está na lista.'); return; }
+    CRA.lista.push({ id: p.id, equipe: equipeNoEncontro(p.id) }); redesenhar(); atualizarBotao();
+  } });
+  $('#cr-enc').onchange = function () { CRA.encId = this.value; carregarEncontro(); };
+  ['#cr-f-eq', '#cr-f-cargo', '#cr-f-roda', '#cr-f-pri', '#cr-f-ativo', '#cr-f-semdup'].forEach(function (k) { $(k).onchange = atualizarBotao; });
+  $('#cr-f-add').onclick = function () { var n = candidatos(); CRA.lista = CRA.lista.concat(n); toast(n.length + ' adicionados'); redesenhar(); atualizarBotao(); };
+  $('#cr-ordem').onchange = redesenhar;
+  $('#cr-limpar').onclick = function () { CRA.lista = []; redesenhar(); atualizarBotao(); };
+  $('#cr-imp').onclick = function () {
+    var l = itens(); if (!l.length) { toast('Adicione pelo menos um nome.', true); return; }
+    var enc = CRA.ctx ? CRA.ctx.encontro : {};
+    imprimir(folhasCracha(l, local(enc.local_id) || local(S.config.local_padrao_id), enc.numero), true);
+  };
+  redesenhar();
+  if (CRA.encId) carregarEncontro();
+};
+CFG.contas = function (c) {
+  c.innerHTML = '<div class="caixa"><div class="vazio"><div class="spin" style="margin:0 auto 10px"></div>Carregando contas...</div></div>';
+  function comSenha(msg, acao, dados, okMsg) {
+    pedirSenha(msg, 'Confirmar').then(function (senha) { if (!senha) return; call(acao, Object.assign({ senha: senha }, dados)).then(function (i) { toast(okMsg); desenhar(i); }).catch(falhou); });
+  }
+  function desenhar(info) {
+    var us = info.usuarios;
+    var admins = us.filter(function (u) { return u.papel === 'admin'; });
+    var pend = us.filter(function (u) { return u.papel !== 'admin' && u.status === 'pendente'; });
+    var novos = us.filter(function (u) { return u.papel !== 'admin' && u.status === 'novo'; });
+    var ativos = us.filter(function (u) { return u.papel !== 'admin' && (u.status === 'ativo' || u.status === 'bloqueado'); });
+    function linha(u, dir) { return '<div class="item"><div class="mini">' + (u.papel === 'admin' ? '<svg class="ic" viewBox="0 0 24 24"><path d="M2 18h20M3 7l5 5 4-7 4 7 5-5-2 11H5z"/></svg>' : '<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>') + '</div><div class="info"><b>' + esc(u.email) + '</b><span>' + (u.pessoa_nome ? esc(u.pessoa_nome) : 'Sem perfil vinculado') + (u.status === 'bloqueado' ? ' · <b style="color:var(--verm)">bloqueado</b>' : '') + '</span></div>' + dir + '</div>'; }
+    c.innerHTML =
+      '<div class="caixa"><div style="font-weight:800;margin-bottom:4px">Administradores</div><div class="dica" style="margin-bottom:10px">Veem e editam tudo. Qualquer pessoa pode entrar com a conta Google; só quem está aqui tem acesso completo.</div>' +
+        '<div class="lista" style="margin-bottom:12px">' + admins.map(function (u) { return linha(u, u.email === info.dono ? '<span class="badge azul">conta principal</span>' : '<button class="btn peq" data-papel="' + u.id + '">Tornar usuário comum</button>'); }).join('') + '</div>' +
+        '<div style="display:flex;gap:8px"><input type="email" id="ct-email" placeholder="email@gmail.com"><button class="btn prim" id="ct-add"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Adicionar administrador</button></div></div>' +
+      '<div class="caixa"><div style="font-weight:800;margin-bottom:4px">Pedidos de acesso <span class="badge ' + (pend.length ? 'amarelo' : '') + '">' + pend.length + '</span></div><div class="dica" style="margin-bottom:10px">Pessoas que entraram com um e-mail diferente do cadastro e pediram para ligar a conta ao perfil. Confira se é mesmo a pessoa antes de liberar.</div>' +
+        '<div id="ct-pend">' + (pend.map(function (u, i) { var pd = {}; try { pd = JSON.parse(u.pedido || '{}'); } catch (e) {}
+          return '<div class="caixa" style="background:#fafbfc"><b>' + esc(u.email) + '</b><div class="dica" style="margin:4px 0 10px">Diz ser: <b>' + esc(pd.nome_completo || '') + '</b>' + (pd.apelido ? ' (' + esc(pd.apelido) + ')' : '') + (pd.primeiro_ejc ? ' · 1º EJC: ' + esc(pd.primeiro_ejc) : '') + (pd.celular ? ' · ' + esc(pd.celular) : '') + (pd.obs ? '<br>' + esc(pd.obs) : '') + '</div>' +
+            '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div data-pk="' + u.id + '" style="flex:1;min-width:240px"></div><button class="btn peq" data-criar="' + u.id + '">Criar cadastro novo</button><button class="btn peq perigo" data-bloq="' + u.id + '">Recusar</button></div></div>'; }).join('') || '<div class="vazio">Nenhum pedido.</div>') + '</div></div>' +
+      '<div class="caixa"><div style="font-weight:800;margin-bottom:10px">Usuários comuns <span class="badge">' + ativos.length + '</span>' + (novos.length ? ' <span class="dica">· ' + novos.length + ' entraram mas ainda não pediram vínculo</span>' : '') + '</div>' +
+        '<div class="lista">' + (ativos.map(function (u) { return linha(u, (u.status === 'bloqueado' ? '<button class="btn peq" data-desbloq="' + u.id + '">Desbloquear</button>' : '<button class="btn peq" data-adm="' + u.id + '">Tornar admin</button><button class="btn peq perigo" data-bloq="' + u.id + '">Bloquear</button>')); }).join('') || '<div class="vazio">Ninguém ainda.</div>') + '</div></div>';
+    $('#ct-add').onclick = function () { var e = $('#ct-email').value.trim(); if (!e) return; comSenha('Dar acesso de <b>administrador</b> para <b>' + esc(e) + '</b>?', 'adicionarAdmin', { email: e }, 'Administrador adicionado'); };
+    $$('[data-papel]', c).forEach(function (b) { b.onclick = function () { comSenha('Tirar o acesso de administrador desta conta?', 'definirPapel', { id: b.dataset.papel, papel: 'usuario' }, 'Agora é usuário comum'); }; });
+    $$('[data-adm]', c).forEach(function (b) { b.onclick = function () { comSenha('Tornar esta conta <b>administradora</b> (acesso a tudo)?', 'definirPapel', { id: b.dataset.adm, papel: 'admin' }, 'Agora é administrador'); }; });
+    $$('[data-bloq]', c).forEach(function (b) { b.onclick = function () { comSenha('Bloquear o acesso desta conta?', 'bloquearUsuario', { id: b.dataset.bloq }, 'Acesso bloqueado'); }; });
+    $$('[data-desbloq]', c).forEach(function (b) { b.onclick = function () { comSenha('Desbloquear esta conta?', 'bloquearUsuario', { id: b.dataset.desbloq, desbloquear: true }, 'Acesso liberado'); }; });
+    $$('[data-criar]', c).forEach(function (b) { b.onclick = function () { confirmar('Criar um cadastro novo com os dados do pedido e liberar o acesso?', 'Criar e liberar').then(function (s) { if (s) call('criarPessoaParaUsuario', { id: b.dataset.criar }).then(function (i) { toast('Cadastro criado e acesso liberado'); call('bootstrap').then(function (d) { S.pessoas = d.pessoas; S.pessoaById = {}; S.pessoas.forEach(function (p) { S.pessoaById[p.id] = p; }); }); desenhar(i); }).catch(falhou); }); }; });
+    $$('[data-pk]', c).forEach(function (box) {
+      criarPicker(box, { permitirNovo: false, placeholder: 'Ligar a um cadastro existente: buscar pessoa...', aoEscolher: function (p) {
+        confirmar('Ligar esta conta ao cadastro de <b>' + esc(p.apelido) + '</b> (' + esc(p.nome_completo) + ')?', 'Ligar e liberar').then(function (s) { if (s) call('vincularUsuario', { id: box.dataset.pk, pessoa_id: p.id }).then(function (i) { toast('Acesso liberado'); desenhar(i); }).catch(falhou); });
+      } });
+    });
+  }
+  call('listarUsuarios').then(desenhar).catch(function (e) { c.innerHTML = '<div class="aviso">Não foi possível ler as contas: ' + esc(e.message) + '</div>'; });
+};
+CFG.geral = function (c) {
+  c.innerHTML = '<div class="caixa"><div style="display:flex;gap:18px;align-items:center"><img src="' + logoSrc() + '" style="width:110px"><div><div style="font-weight:800;margin-bottom:6px">Logo do EJC</div><div class="dica" style="margin-bottom:8px">Aparece na tela inicial e na folha de rosto. Use uma imagem PNG com fundo transparente, de boa qualidade.</div><button class="btn" id="cf-logo">Trocar logo</button></div></div></div>' +
+    '<div class="caixa"><label class="campo"><span>Nome do movimento (folha de rosto)</span><input type="text" id="cf-mov" value="' + esc(S.config.nome_movimento || 'Encontro de Jovens com Cristo') + '"></label><button class="btn" id="cf-salvar">Salvar</button></div>';
+  $('#cf-logo').onclick = function () {
+    escolherArquivo().then(function (f) { return redimensionar(f, 900, 'image/png'); }).then(function (url) {
+      return call('enviarLogo', { dataUrl: url }).then(function (cf) { S.config = cf; S.fotos[cf.logo_id] = url; toast('Logo atualizada'); irConfig(); });
+    }).catch(falhou);
+  };
+  $('#cf-salvar').onclick = function () { call('salvarConfig', { nome_movimento: $('#cf-mov').value }).then(function (cf) { S.config = cf; toast('Salvo'); }).catch(falhou); };
+};
+
+/* =========================================================================
+   INICIALIZAÇÃO
+   ========================================================================= */
+function mostrarLogin(msg) {
+  $$('.view').forEach(function (x) { x.classList.add('hide'); });
+  var c = $('#carregando'); if (c) c.remove();
+  $('#login-logo').src = LOGO_PADRAO;
+  $('#v-login').classList.remove('hide');
+  var er = $('#login-erro'); er.classList.toggle('hide', !msg); er.textContent = msg || '';
+  if (!CFGX.API_URL || /COLE/.test(CFGX.API_URL) || !CFGX.GOOGLE_CLIENT_ID || /COLE/.test(CFGX.GOOGLE_CLIENT_ID)) { $('#gbtn').innerHTML = '<div class="aviso">O site ainda está sendo configurado. Tente de novo em alguns minutos.</div>'; return; }
+  if (window.__TESTE__) { $('#gbtn').innerHTML = '<button class="btn prim" id="teste-login">Entrar (teste)</button>'; $('#teste-login').onclick = function () { aoLogarGoogle({ credential: window.__TESTE__ }); }; return; }
+  (function tentar(n) {
+    if (window.google && google.accounts && google.accounts.id) {
+      google.accounts.id.initialize({ client_id: CFGX.GOOGLE_CLIENT_ID, callback: aoLogarGoogle, auto_select: true });
+      google.accounts.id.renderButton($('#gbtn'), { theme: 'filled_blue', size: 'large', shape: 'pill', text: 'signin_with', locale: 'pt-BR' });
+      google.accounts.id.prompt();
+    } else if (n < 50) setTimeout(function () { tentar(n + 1); }, 150);
+    else $('#gbtn').innerHTML = '<div class="aviso">Não foi possível carregar o login do Google. Recarregue a página.</div>';
+  })(0);
+}
+function aoLogarGoogle(resp) {
+  $('#gbtn').innerHTML = '<div class="spin"></div>';
+  call('login', {}, { idToken: resp.credential }).then(function (r) { guardarSessao(r.sessao); entrar(r.perfil); })
+    .catch(function (e) { mostrarLogin(e.message); });
+}
+function entrar(perfil) {
+  PERFIL = perfil;
+  var c = $('#carregando'); if (c) { c.style.display = 'flex'; }
+  if (perfil.papel === 'admin' && perfil.status === 'ativo') return iniciarAdmin();
+  if (perfil.status === 'ativo' && perfil.pessoa_id) return iniciarUsuario();
+  return telaPedido(perfil);
+}
+function carregarBase(d) {
+  ['config', 'equipes', 'rodas', 'locais'].forEach(function (k) { if (d[k]) S[k] = d[k]; });
+  if (S.config.logo_id) return garantirFotos([S.config.logo_id]);
+  return Promise.resolve();
+}
+function iniciarAdmin() {
+  call('bootstrap').then(function (d) {
+    Object.assign(S, d);
+    S.pessoaById = {}; S.pessoas.forEach(function (p) { S.pessoaById[p.id] = p; });
+    S.encontros.forEach(function (e) { e.ordem = Number(e.ordem) || 0; });
+    return carregarBase(d);
+  }).then(function () { var c = $('#carregando'); if (c) c.remove(); irInicio(); }).catch(falhou);
+}
+function iniciarUsuario() {
+  call('meuInicio').then(function (d) {
+    PERFIL = d.perfil;
+    return carregarBase(d).then(function () {
+      var c = $('#carregando'); if (c) c.remove();
+      S.encontros = (d.encontros || []).map(function (e) { e.ordem = Number(e.ordem) || 0; return e; });
+      if (d.pessoa) { S.pessoaById[d.pessoa.id] = d.pessoa; S.pessoas = [d.pessoa]; }
+      telaMeu(d);
+    });
+  }).catch(falhou);
+}
+function telaMeu(d) {
+  var p = pessoa(d.pessoa.id);
+  $('#meu-logo').src = logoSrc();
+  $('#meu-sub').textContent = 'Olá, ' + (p.apelido || p.nome_completo);
+  function desenharPerfil() {
+    p = pessoa(d.pessoa.id);
+    var f = fotoDe(p);
+    $('#meu-perfil').innerHTML = '<div style="display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap"><div class="foto-box">' + (f ? '<img src="' + f + '">' : 'SEM FOTO') + '</div>' +
+      '<div style="flex:1;min-width:220px"><div style="font-size:22px;font-weight:800">' + esc(p.apelido) + '</div><div class="dica" style="margin-bottom:10px">' + esc(p.nome_completo) + '</div>' +
+      '<div style="line-height:1.7;font-size:14px">' + [p.celular || p.telefone, p.email, p.endereco, p.aniversario ? 'Aniversário: ' + p.aniversario : ''].filter(Boolean).map(esc).join('<br>') + '</div>' +
+      '<button class="btn prim" id="meu-editar" style="margin-top:12px"><svg class="ic" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Atualizar meus dados</button></div>' +
+      '<div style="min-width:200px"><div class="dica" style="font-weight:800;margin-bottom:4px">Minha história no EJC</div><div class="hist">' + ((d.historico || []).map(function (x) { return '<div><b>' + esc(x.numero) + '</b> (' + esc(x.ano) + ') · ' + esc(x.equipe) + (x.cargo && x.cargo !== 'Equipista' ? ' · <b>' + esc(x.cargo) + '</b>' : '') + '</div>'; }).join('') || 'Nenhum registro ainda.') + '</div></div></div>';
+    $('#meu-editar').onclick = function () { editarPessoa(p, { usuario: true, aoSalvar: desenharPerfil }); };
+  }
+  garantirFotos([p.foto_id]).then(desenharPerfil);
+  desenharPerfil();
+  var l = S.encontros.slice().sort(function (a, b) { return b.ordem - a.ordem; });
+  $('#meu-quadrantes').innerHTML = l.map(function (e) { return '<button class="ano-card" data-id="' + e.id + '"><div class="ano">Quadrante ' + esc(e.ano) + '</div><div class="num">' + esc(e.numero) + ' Encontro</div></button>'; }).join('') || '<div class="vazio">Você ainda não aparece em nenhum quadrante concluído.</div>';
+  $$('#meu-quadrantes .ano-card').forEach(function (b) { b.onclick = function () { visualizar(b.dataset.id, function () { mostrar('meu'); }); }; });
+  mostrar('meu');
+}
+function telaPedido(perfil) {
+  var c = $('#carregando'); if (c) c.remove();
+  var corpo = $('#pedido-corpo');
+  if (perfil.status === 'pendente') {
+    corpo.innerHTML = '<div style="font-weight:800;font-size:18px;margin-bottom:8px">Pedido enviado</div><div class="dica" style="line-height:1.6">Recebemos seu pedido. Assim que a secretaria do EJC confirmar que é você, seu perfil e seus quadrantes aparecem aqui. Entre de novo mais tarde.</div>';
+  } else {
+    var opts = ROMANOS.slice(1, 31).map(function (r) { return '<option>' + r + '</option>'; }).join('');
+    corpo.innerHTML = '<div style="font-weight:800;font-size:18px;margin-bottom:6px">Olá! Vamos encontrar seu cadastro</div>' +
+      '<div class="dica" style="margin-bottom:14px;line-height:1.5">Não achamos nenhum cadastro com o e-mail <b>' + esc(perfil.email) + '</b>. Preencha abaixo e a secretaria do EJC vai ligar sua conta ao seu perfil.</div>' +
+      '<label class="campo"><span>Nome completo *</span><input type="text" id="pd-nome"></label>' +
+      '<div class="grid2"><label class="campo"><span>Apelido (nome no crachá)</span><input type="text" id="pd-ap"></label><label class="campo"><span>Celular</span><input type="tel" id="pd-cel"></label></div>' +
+      '<label class="campo"><span>Em qual encontro você foi encontrista?</span><select id="pd-pri"><option value="">Ainda não fiz / não lembro</option>' + opts + '</select></label>' +
+      '<label class="campo"><span>Observação (opcional)</span><input type="text" id="pd-obs" placeholder="Ex.: usava outro e-mail, fui da roda Azul..."></label>' +
+      '<button class="btn prim" id="pd-enviar" style="width:100%">Enviar pedido</button>';
+    $('#pd-enviar').onclick = function () {
+      var d = { nome_completo: $('#pd-nome').value.trim(), apelido: $('#pd-ap').value.trim(), celular: $('#pd-cel').value.trim(), primeiro_ejc: $('#pd-pri').value, obs: $('#pd-obs').value.trim() };
+      if (!d.nome_completo) { toast('Informe seu nome completo.', true); return; }
+      this.disabled = true;
+      call('solicitarVinculo', d).then(function (p) { PERFIL = p; telaPedido(p); }).catch(function (e) { $('#pd-enviar').disabled = false; falhou(e); });
+    };
+  }
+  mostrar('pedido');
+}
+if (SESSAO && CFGX.API_URL && !/COLE/.test(CFGX.API_URL)) call('quemSou').then(entrar).catch(function (e) { mostrarLogin(e.message); }); else mostrarLogin();
+</script>
+</body>
+</html>
