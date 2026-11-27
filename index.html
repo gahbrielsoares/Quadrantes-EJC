@@ -1505,7 +1505,7 @@ var CAMPOS_IMP = [
   ['nome_completo', 'Nome completo', /^nome completo|^nome$/], ['apelido', 'Apelido', /apelido/], ['dt_nasc', 'Data de nascimento', /nascimento/],
   ['email', 'E-mail', /^e-?mail/], ['celular', 'Celular', /^celular$/], ['telefone', 'Telefone', /^telefone$/],
   ['rua', 'Endereço (rua)', /^endereco$/], ['numero', 'Número', /^numero$/], ['bairro', 'Bairro', /^bairro$/], ['cidade', 'Cidade', /^cidade$/],
-  ['foto', 'Foto (link do Drive)', /foto/], ['roda', 'Roda (opcional)', /roda/]
+  ['foto', 'Foto (link do Drive)', /foto/], ['roda', 'Roda (opcional)', /roda/], ['carimbo', 'Data da inscrição', /carimbo|data\/hora/]
 ];
 function carregarXLSX() {
   if (window.XLSX) return Promise.resolve();
@@ -1536,7 +1536,8 @@ CFG.inscricoes = function (c) {
       '<div class="grid2"><label class="campo"><span>Tipo de importação</span><select id="in-modo"><option value="enc">Encontristas de um encontro</option><option value="atu">Só atualizar cadastros</option></select></label>' +
       '<label class="campo" id="in-enc-box"><span>Encontro</span><select id="in-enc">' + encs.map(function (e) { return '<option value="' + e.id + '">' + esc(e.numero) + ' Encontro (' + esc(e.ano) + ')</option>'; }).join('') + '</select></label></div>' +
       '<div class="grid2"><label class="campo"><span>Idade mínima na data do encontro</span><input type="number" id="in-idade" value="16" min="0"></label>' +
-      '<label class="dica" style="display:flex;gap:8px;align-items:center;padding-top:20px"><input type="checkbox" id="in-atualizar" checked> Atualizar os dados de quem já tem cadastro</label></div>' +
+      '<label class="campo"><span>Inscrições até (opcional)</span><input type="date" id="in-limite"></label></div>' +
+      '<label class="dica" style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><input type="checkbox" id="in-atualizar" checked> Atualizar os dados de quem já tem cadastro</label>' +
       '<details style="margin-top:4px"><summary class="dica" style="cursor:pointer;font-weight:800">Colunas da planilha (reconhecidas automaticamente)</summary><div id="in-map" style="display:grid;grid-template-columns:1fr 1fr;gap:0 12px;margin-top:10px"></div></details></div>' +
     '<div class="caixa hide" id="in-passo3"><div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><div style="font-weight:800;flex:1">3. Conferir e importar</div><span class="dica" id="in-resumo"></span></div>' +
       '<div style="max-height:420px;overflow:auto;border:1px solid var(--borda);border-radius:10px"><table class="tab" id="in-tab"></table></div>' +
@@ -1567,17 +1568,18 @@ CFG.inscricoes = function (c) {
   function analisar() {
     var modo = $('#in-modo').value; $('#in-enc-box').style.visibility = modo === 'enc' ? 'visible' : 'hidden';
     var enc = S.encontros.filter(function (e) { return e.id === $('#in-enc').value; })[0] || {};
-    var idMin = Number($('#in-idade').value) || 0;
+    var idMin = Number($('#in-idade').value) || 0, lim = $('#in-limite').value;
     var porEmail = {}, porNome = {};
     S.pessoas.forEach(function (p) { if (p.email) porEmail[p.email.trim().toLowerCase()] = p; var k = norm(p.nome_completo); if (k) (porNome[k] = porNome[k] || []).push(p); });
     var vistos = {};
     IMP.itens = IMP.linhas.map(function (r) {
       var end = [txt(val(r, 'rua')), txt(val(r, 'numero'))].filter(Boolean).join(', ');
       var resto = [txt(val(r, 'bairro')), txt(val(r, 'cidade'))].filter(Boolean).join(' - ');
-      var d = { nome_completo: txt(val(r, 'nome_completo')).replace(/\s+/g, ' '), apelido: txt(val(r, 'apelido')), dt_nasc: fmtData(val(r, 'dt_nasc')),
+      var d = { nome_completo: txt(val(r, 'nome_completo')).replace(/\s+/g, ' '), apelido: txt(val(r, 'apelido')).split(/\s*(?:,|;|\/|\bou\b)\s*/i)[0].trim(), dt_nasc: fmtData(val(r, 'dt_nasc')),
         email: txt(val(r, 'email')).toLowerCase().replace(/^@+/, '').replace(/\s/g, ''), celular: fmtTel(val(r, 'celular')), telefone: fmtTel(val(r, 'telefone')),
         endereco: [end, resto].filter(Boolean).join(' - '), foto: txt(val(r, 'foto')), roda: txt(val(r, 'roda')) };
       if (d.telefone === d.celular) d.telefone = '';
+      if (!d.apelido && d.nome_completo) d.apelido = d.nome_completo.split(' ')[0];
       if (d.dt_nasc) d.aniversario = d.dt_nasc.substr(8, 2) + '/' + d.dt_nasc.substr(5, 2);
       var it = { d: d, incluir: true, motivo: '' };
       it.idade = idadeEm(d.dt_nasc, enc.data || new Date().toISOString().substr(0, 10));
@@ -1585,6 +1587,7 @@ CFG.inscricoes = function (c) {
       if (!d.nome_completo) { it.incluir = false; it.motivo = 'sem nome'; }
       else if (vistos[chave]) { it.incluir = false; it.motivo = 'repetido'; }
       else if (modo === 'enc' && idMin && it.idade !== null && it.idade < idMin) { it.incluir = false; it.motivo = 'menos de ' + idMin + ' anos'; }
+      else if (lim && fmtData(val(r, 'carimbo')) && fmtData(val(r, 'carimbo')) > lim) { it.incluir = false; it.motivo = 'inscrição após o prazo'; }
       vistos[chave] = 1;
       it.existe = (d.email && porEmail[d.email]) || null; it.como = it.existe ? 'e-mail' : '';
       if (!it.existe && (porNome[norm(d.nome_completo)] || []).length === 1) { it.existe = porNome[norm(d.nome_completo)][0]; it.como = 'nome'; }
@@ -1603,7 +1606,7 @@ CFG.inscricoes = function (c) {
     $$('[data-inc]', c).forEach(function (cb) { cb.onchange = function () { IMP.itens[Number(cb.dataset.inc)].incluir = cb.checked; desenharTabela(); }; });
   }
   $('#in-arq').onclick = function () { var i = document.createElement('input'); i.type = 'file'; i.accept = '.xlsx,.xls,.csv'; i.onchange = function () { if (i.files[0]) abrirArquivo(i.files[0]); }; i.click(); };
-  ['#in-modo', '#in-enc', '#in-idade'].forEach(function (k) { $(k).onchange = analisar; });
+  ['#in-modo', '#in-enc', '#in-idade', '#in-limite'].forEach(function (k) { $(k).onchange = analisar; });
   $('#in-ir').onclick = function () {
     var modo = $('#in-modo').value, encId = $('#in-enc').value, atualizar = $('#in-atualizar').checked;
     var enc = S.encontros.filter(function (e) { return e.id === encId; })[0] || {};
@@ -1624,8 +1627,11 @@ CFG.inscricoes = function (c) {
         if (base) {
           var upd = { id: base.id };
           if (atualizar) Object.keys(dados).forEach(function (k) { if (dados[k]) upd[k] = dados[k]; });
-          if (modo === 'enc' && !base.primeiro_ejc) upd.primeiro_ejc = enc.numero;
-          salvar = call('salvarPessoa', upd);
+          salvar = (modo === 'enc' ? call('historicoPessoa', { id: base.id }) : Promise.resolve([])).then(function (h) {
+            // nunca foi encontrista de fato: este é o primeiro EJC dela (vale para o crachá)
+            if (modo === 'enc' && !h.some(function (x) { return x.tipo === 'encontristas' && x.numero !== enc.numero; })) { upd.primeiro_ejc = enc.numero; upd.ativo = 'S'; }
+            return call('salvarPessoa', upd);
+          });
         } else {
           dados.primeiro_ejc = modo === 'enc' ? enc.numero : ''; dados.ativo = 'S';
           salvar = call('salvarPessoa', dados);
