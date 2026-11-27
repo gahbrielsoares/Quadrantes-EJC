@@ -275,6 +275,7 @@ table.tab th{font-size:12px;text-transform:uppercase;color:var(--cinza);letter-s
 <!-- ============ ÁREA DO USUÁRIO ============ -->
 <section id="v-meu" class="view hide">
   <div class="topo">
+    <button class="btn peq hide" id="meu-voltar"><svg class="ic" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Painel</button>
     <img id="meu-logo" alt="" style="height:34px">
     <div><h1>Quadrante EJC</h1><div class="sub" id="meu-sub"></div></div>
     <div class="esp"></div>
@@ -299,6 +300,7 @@ table.tab th{font-size:12px;text-transform:uppercase;color:var(--cinza);letter-s
   </div>
   <div class="home-rodape">
     <button class="btn link" id="b-pessoas"><svg class="ic" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.2c2.1.8 3.5 2.9 3.5 5.8"/></svg>Cadastro de pessoas</button>
+    <button class="btn link" id="b-meu"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>Meu perfil</button>
     <button class="btn link" id="b-config"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Configurações</button>
     <button class="btn link" data-sair>Sair</button>
   </div>
@@ -500,6 +502,19 @@ $('#b-novo').onclick = novoQuadrante;
 $('#b-anteriores').onclick = irAnteriores;
 $('#b-pessoas').onclick = irPessoas;
 $('#b-config').onclick = irConfig;
+$('#b-meu').onclick = function () {
+  if (PERFIL && PERFIL.pessoa_id) return abrirMeuPerfil();
+  var box = document.createElement('div');
+  box.innerHTML = '<p style="margin-top:0">Sua conta ainda não está ligada a um cadastro do EJC. Busque o seu nome:</p><div id="mp-pk"></div>';
+  var m = modal({ titulo: 'Qual é o seu cadastro?', peq: true, corpo: box });
+  criarPicker($('#mp-pk', box), { permitirNovo: false, aoEscolher: function (p) {
+    confirmar('Ligar sua conta ao cadastro de <b>' + esc(p.apelido) + '</b> (' + esc(p.nome_completo) + ')?', 'Sim, sou eu').then(function (sim) {
+      if (!sim) return;
+      call('vincularMeuPerfil', { pessoa_id: p.id }).then(function (pf) { PERFIL = pf; m.fechar(); abrirMeuPerfil(); }).catch(falhou);
+    });
+  } });
+};
+function abrirMeuPerfil() { call('meuInicio').then(function (d) { telaMeu(d); }).catch(falhou); }
 
 // ---------------- Modal genérico ----------------
 function modal(opts) {
@@ -1756,14 +1771,16 @@ function iniciarUsuario() {
     PERFIL = d.perfil;
     return carregarBase(d).then(function () {
       var c = $('#carregando'); if (c) c.remove();
-      S.encontros = (d.encontros || []).map(function (e) { e.ordem = Number(e.ordem) || 0; return e; });
       if (d.pessoa) { S.pessoaById[d.pessoa.id] = d.pessoa; S.pessoas = [d.pessoa]; }
       telaMeu(d);
     });
   }).catch(falhou);
 }
 function telaMeu(d) {
+  S.pessoaById[d.pessoa.id] = d.pessoa; atualizarPessoaLocal(d.pessoa);
   var p = pessoa(d.pessoa.id);
+  var ehAdmin = PERFIL && PERFIL.papel === 'admin';
+  $('#meu-voltar').classList.toggle('hide', !ehAdmin); $('#meu-voltar').onclick = irInicio;
   $('#meu-logo').src = logoSrc();
   $('#meu-sub').textContent = 'Olá, ' + (p.apelido || p.nome_completo);
   function desenharPerfil() {
@@ -1778,7 +1795,7 @@ function telaMeu(d) {
   }
   garantirFotos([p.foto_id]).then(desenharPerfil);
   desenharPerfil();
-  var l = S.encontros.slice().sort(function (a, b) { return b.ordem - a.ordem; });
+  var l = (d.encontros || []).map(function (e) { e.ordem = Number(e.ordem) || 0; return e; }).sort(function (a, b) { return b.ordem - a.ordem; });
   $('#meu-quadrantes').innerHTML = l.map(function (e) { return '<button class="ano-card" data-id="' + e.id + '"><div class="ano">Quadrante ' + esc(e.ano) + '</div><div class="num">' + esc(e.numero) + ' Encontro</div></button>'; }).join('') || '<div class="vazio">Você ainda não aparece em nenhum quadrante concluído.</div>';
   $$('#meu-quadrantes .ano-card').forEach(function (b) { b.onclick = function () { visualizar(b.dataset.id, function () { mostrar('meu'); }); }; });
   mostrar('meu');
