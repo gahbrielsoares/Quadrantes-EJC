@@ -2025,6 +2025,7 @@ CFG.pendencias = function (c) {
 };
 
 /* ---------- Atualizar dados da base (pastas "XXI EJC - 2026" do Drive) ---------- */
+function romano(n) { var r = '', t = [[1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'], [100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']]; t.forEach(function (p) { while (n >= p[0]) { r += p[1]; n -= p[0]; } }); return r; }
 function atualizarBase() {
   var m = modal({ titulo: 'Atualizar dados da base', corpo: '<div class="vazio"><div class="spin" style="margin:0 auto 10px"></div>Procurando as pastas dos encontros no Drive...</div>', semFoco: true, fixo: true });
   call('listarPastasEJC').then(function (pastas) {
@@ -2032,42 +2033,42 @@ function atualizarBase() {
     function ehInscricao(pl) { var cab = norm(pl.cab.join(' | ')); return /nome/.test(cab) && /nascimento|e-?mail|celular/.test(cab); }
     pastas.forEach(function (f) {
       var g = porAno[f.ano] || (porAno[f.ano] = { numero: '', ano: f.ano, arquivos: [], outros: [], pastas: [] });
-      if (f.numero) { g.numero = f.numero; g.pastas.push({ nome: f.nome, pai: f.pai || '' }); }
-      g.outros = g.outros.concat(f.outros || []);
+      g.pastas.push({ nome: f.nome, pai: f.pai || '', tipo: f.tipo });
+      g.outros = g.outros.concat((f.outros || []).map(function (o) { return f.nome + ': ' + o; }));
       f.planilhas.forEach(function (pl) {
-        var arq = { id: pl.id, nome: pl.nome, url: pl.url, linhas: pl.linhas, via: pl.via || '', caminho: (f.pai ? f.pai + ' › ' : '') + (pl.caminho || f.nome), foraDoEJC: norm(f.pai || '') !== 'ejc', origem: f.equipes ? 'equipes' : 'ano', ok: ehInscricao(pl), ano: f.ano, cab: pl.cab };
-        var nm = norm(pl.nome);
-        arq.tipo = !arq.ok ? 'ignorar' : arq.origem === 'equipes' || /equipist|trabalh|servir/.test(nm) ? 'equipistas' : 'encontristas';
+        var arq = { id: pl.id, nome: pl.nome, url: pl.url, linhas: pl.linhas, via: pl.via || '', caminho: (f.pai ? f.pai + ' › ' : '') + (pl.caminho || f.nome), ok: ehInscricao(pl), semFoto: !/foto/.test(norm(pl.cab.join(' | '))), ano: f.ano, cab: pl.cab, pastaTipo: f.tipo };
+        arq.tipo = arq.ok ? f.tipo : 'ignorar';
         var ja = porId[pl.id];
         if (ja) {
-          // o mesmo arquivo aparece em mais de um lugar: fica um só; a pasta de Equipes decide o tipo
           ja.tambem = (ja.tambem || []).concat(arq.caminho);
-          if (arq.origem === 'equipes' && ja.origem !== 'equipes') { ja.origem = 'equipes'; ja.tipo = 'equipistas'; }
+          if (ja.pastaTipo !== f.tipo) { ja.conflito = true; ja.tipo = 'ignorar'; }
           return;
         }
         porId[pl.id] = arq; g.arquivos.push(arq);
       });
     });
     var anos = Object.keys(porAno).map(function (k) { var g = porAno[k];
-      if (!g.numero) { var e = S.encontros.filter(function (x) { return (x.ano || String(x.data || '').substr(0, 4)) === g.ano; })[0]; if (e) g.numero = e.numero; }
+      var e = S.encontros.filter(function (x) { return (x.ano || String(x.data || '').substr(0, 4)) === g.ano; })[0];
+      g.numero = e ? e.numero : romano(Number(g.ano) - 2005);
+      g.arquivos.sort(function (a, b) { return a.tipo === b.tipo ? 0 : a.tipo === 'encontristas' ? -1 : 1; });
       return g; }).sort(function (a, b) { return Number(b.ano) - Number(a.ano); });
-    if (!anos.length) { m.corpo.innerHTML = '<div class="aviso">Nenhuma pasta de encontro encontrada. As pastas precisam se chamar como "XXI EJC - 2026" e estar compartilhadas com a conta principal.</div>'; return; }
+    if (!anos.length) { m.corpo.innerHTML = '<div class="aviso">Nenhuma pasta encontrada. Crie dentro de "EJC" pastas como <b>2025 Encontrista</b> e dentro de "EJC - Equipista" pastas como <b>2025 Equipe</b>, com a planilha de respostas dentro, compartilhadas com a conta principal.</div>'; return; }
     var TIPOS = [['encontristas', 'Encontristas'], ['equipistas', 'Equipistas'], ['ignorar', 'Não importar']];
     var cx = m.el.querySelector('.modal') || m.el; cx.style.maxWidth = '960px'; cx.style.width = '96vw';
-    m.corpo.innerHTML = '<p class="dica" style="margin-top:0;line-height:1.55">Confira cada arquivo antes de atualizar: de qual pasta ele vem e se é de <b>encontristas</b> ou <b>equipistas</b>. Se algo estiver errado, troque o tipo ou marque <b>Não importar</b>. Encontristas entram no encontro do ano; equipistas só têm o cadastro atualizado.</p>' +
+    m.corpo.innerHTML = '<p class="dica" style="margin-top:0;line-height:1.55">O tipo de cada planilha vem do nome da pasta (<b>2025 Encontrista</b> ou <b>2025 Equipe</b>). Confira a pasta de cada arquivo; se algo estiver errado, troque o tipo ou marque <b>Não importar</b>. Encontristas entram no encontro do ano; equipistas só têm o cadastro atualizado.</p>' +
       anos.map(function (g, i) {
         var avisos = [];
-        if (!g.pastas.length) avisos.push('Não achei a pasta "' + (g.numero || '?') + ' EJC - ' + g.ano + '".');
-        g.pastas.forEach(function (pp) { if (norm(pp.pai) !== 'ejc') avisos.push('A pasta "' + pp.nome + '" está ' + (pp.pai ? 'dentro de "' + pp.pai + '"' : 'fora de qualquer pasta') + ', não dentro de "EJC".'); });
-        if (g.pastas.length > 1) avisos.push('Há ' + g.pastas.length + ' pastas para este ano: ' + g.pastas.map(function (pp) { return '"' + pp.nome + '" (em ' + (pp.pai || '?') + ')'; }).join(', ') + '.');
-        if (!g.arquivos.some(function (a) { return a.tipo === 'encontristas'; })) avisos.push('Nenhum arquivo de encontristas.' + (g.outros.length ? ' Também na pasta: ' + g.outros.join('; ') : ''));
+        g.pastas.forEach(function (pp) { if (!/^ejc/.test(norm(pp.pai))) avisos.push('A pasta "' + pp.nome + '" está ' + (pp.pai ? 'dentro de "' + pp.pai + '"' : 'fora de qualquer pasta') + '. Ela deveria estar dentro de "' + (pp.tipo === 'equipistas' ? 'EJC - Equipista' : 'EJC') + '".'); });
+        ['encontristas', 'equipistas'].forEach(function (t) { var n = g.pastas.filter(function (pp) { return pp.tipo === t; }); if (n.length > 1) avisos.push('Há ' + n.length + ' pastas de ' + t + ' para ' + g.ano + ': ' + n.map(function (pp) { return '"' + pp.nome + '" (em ' + (pp.pai || '?') + ')'; }).join(', ') + '.'); });
+        if (!g.arquivos.length) avisos.push('Nenhuma planilha dentro da pasta.' + (g.outros.length ? ' Encontrei: ' + g.outros.join('; ') : ''));
         return '<div style="border:1px solid var(--borda);border-radius:12px;margin-bottom:10px;padding:10px 12px">' +
           '<label style="display:flex;gap:10px;align-items:center;cursor:pointer"><input type="checkbox" data-ano="' + i + '"' + (g.arquivos.length ? '' : ' disabled') + '><b>' + (g.numero ? esc(g.numero) + ' EJC · ' : '') + esc(g.ano) + '</b></label>' +
           (avisos.length ? '<div style="color:var(--verm);font-size:12.5px;margin:6px 0 0 26px;line-height:1.5">' + avisos.map(esc).join('<br>') + '</div>' : '') +
           '<table style="width:100%;border-collapse:collapse;margin-top:8px;font-size:13px">' + g.arquivos.map(function (a, j) {
             return '<tr style="border-top:1px solid var(--borda)"><td style="padding:7px 6px 7px 26px;vertical-align:top"><a href="' + esc(a.url) + '" target="_blank" rel="noopener" style="font-weight:600">' + esc(a.nome) + '</a>' +
               '<div class="dica" style="margin:2px 0 0">Pasta: ' + esc(a.caminho) + (a.via ? ' (' + esc(a.via) + ')' : '') + (a.tambem ? '<br>Também aparece em: ' + a.tambem.map(esc).join('; ') : '') + '</div>' +
-              (!a.ok ? '<div class="dica" style="color:var(--verm);margin:2px 0 0">Não parece planilha de inscrição (sem colunas de nome e nascimento/e-mail).</div>' : '') + '</td>' +
+              (!a.ok ? '<div class="dica" style="color:var(--verm);margin:2px 0 0">Não parece planilha de inscrição (sem colunas de nome e nascimento/e-mail).</div>' : a.semFoto ? '<div class="dica" style="color:var(--verm);margin:2px 0 0">Esta planilha não tem coluna de foto.</div>' : '') +
+              (a.conflito ? '<div class="dica" style="color:var(--verm);margin:2px 0 0">O mesmo arquivo está numa pasta de encontristas e numa de equipe. Escolha o tipo certo.</div>' : '') + '</td>' +
               '<td style="padding:7px 6px;white-space:nowrap;vertical-align:top;color:var(--sub)">' + a.linhas + ' linhas</td>' +
               '<td style="padding:7px 0;vertical-align:top;width:150px"><select data-arq="' + i + ':' + j + '" style="width:100%">' + TIPOS.map(function (t) { return '<option value="' + t[0] + '"' + (a.tipo === t[0] ? ' selected' : '') + '>' + t[1] + '</option>'; }).join('') + '</select></td></tr>';
           }).join('') + '</table></div>';
