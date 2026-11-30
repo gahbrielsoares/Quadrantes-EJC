@@ -1529,14 +1529,17 @@ function dadosDaLinha(r, m) {
     email: txt(v('email')).toLowerCase().replace(/^@+/, '').replace(/\s/g, ''), celular: fmtTel(v('celular')), telefone: fmtTel(v('telefone')),
     endereco: [end, resto].filter(Boolean).join(' - '), foto: txt(v('foto')), roda: txt(v('roda')), carimbo: fmtData(v('carimbo')) };
   if (d.telefone === d.celular) d.telefone = '';
-  if (!/[a-zà-ú]/i.test(d.apelido) && d.nome_completo) d.apelido = d.nome_completo.split(' ')[0];
+  if (!apelidoValido(d.apelido) && d.nome_completo) d.apelido = d.nome_completo.split(' ')[0];
   if (d.dt_nasc) d.aniversario = d.dt_nasc.substr(8, 2) + '/' + d.dt_nasc.substr(5, 2);
   return d;
 }
 function acharPessoa(d) {
-  if (d.email) { var a = S.pessoas.filter(function (p) { return (p.email || '').trim().toLowerCase() === d.email; }); if (a.length === 1) return a[0]; }
-  var b = S.pessoas.filter(function (p) { return norm(p.nome_completo) === norm(d.nome_completo); });
-  return b.length === 1 ? b[0] : null;
+  var porId = function (a, b) { return Number(a.id) - Number(b.id); };
+  var prim = function (x) { return norm(x).split(' ')[0]; };
+  // e-mail só vale se o primeiro nome também bater (casais costumam dividir o mesmo e-mail)
+  if (d.email) { var a = S.pessoas.filter(function (p) { return (p.email || '').trim().toLowerCase() === d.email && prim(p.nome_completo) === prim(d.nome_completo); }).sort(porId); if (a.length) return a[0]; }
+  var b = S.pessoas.filter(function (p) { return norm(p.nome_completo) === norm(d.nome_completo) && (!d.dt_nasc || !p.dt_nasc || p.dt_nasc === d.dt_nasc); }).sort(porId);
+  return b.length ? b[0] : null;
 }
 /** Garante o cadastro da pessoa (cria ou atualiza) e traz a foto do formulário se faltar. */
 function garantirPessoa(d, opts) {
@@ -1686,7 +1689,7 @@ function enEncontristas(c) {
 var CAD_ABA = 'pessoas';
 function irPessoas() {
   mostrar('pessoas');
-  var abas = [['pessoas', 'Pessoas'], ['inscricoes', 'Importar planilha'], ['importar', 'Importar fotos antigas']];
+  var abas = [['pessoas', 'Pessoas'], ['duplicados', 'Cadastros repetidos'], ['inscricoes', 'Importar planilha'], ['importar', 'Importar fotos antigas']];
   $('#cad-abas').innerHTML = abas.map(function (a) { return '<button class="chip' + (a[0] === CAD_ABA ? ' on' : '') + '" data-a="' + a[0] + '">' + a[1] + '</button>'; }).join('');
   $$('#cad-abas .chip').forEach(function (b) { b.onclick = function () { CAD_ABA = b.dataset.a; irPessoas(); }; });
   $('#cad-pessoas').classList.toggle('hide', CAD_ABA !== 'pessoas'); $('#pes-nova').classList.toggle('hide', CAD_ABA !== 'pessoas');
@@ -1797,6 +1800,7 @@ function fmtData(v) {
   var m = String(v || '').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); if (m) return m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2);
   m = String(v || '').match(/(\d{4})-(\d{2})-(\d{2})/); return m ? m[0] : '';
 }
+function apelidoValido(a) { return /[a-zà-ú]/i.test(a || '') && !/^\W*(n[aã]o\s*(tenho|possuo|sei)?|nenhum|nada|sem apelido|null)\W*$/i.test(a || ''); }
 function txt(v) { return v == null ? '' : String(v).replace(/\.0$/, '').trim(); }
 function idadeEm(dn, ref) { if (!dn || !ref) return null; var a = Number(ref.substr(0, 4)) - Number(dn.substr(0, 4)); if (ref.substr(5) < dn.substr(5)) a--; return a; }
 CFG.inscricoes = function (c) {
@@ -1852,7 +1856,7 @@ CFG.inscricoes = function (c) {
         email: txt(val(r, 'email')).toLowerCase().replace(/^@+/, '').replace(/\s/g, ''), celular: fmtTel(val(r, 'celular')), telefone: fmtTel(val(r, 'telefone')),
         endereco: [end, resto].filter(Boolean).join(' - '), foto: txt(val(r, 'foto')), roda: txt(val(r, 'roda')) };
       if (d.telefone === d.celular) d.telefone = '';
-      if (!/[a-zà-ú]/i.test(d.apelido) && d.nome_completo) d.apelido = d.nome_completo.split(' ')[0];
+      if (!apelidoValido(d.apelido) && d.nome_completo) d.apelido = d.nome_completo.split(' ')[0];
       if (d.dt_nasc) d.aniversario = d.dt_nasc.substr(8, 2) + '/' + d.dt_nasc.substr(5, 2);
       var it = { d: d, incluir: true, motivo: '' };
       it.idade = idadeEm(d.dt_nasc, enc.data || new Date().toISOString().substr(0, 10));
@@ -1894,7 +1898,7 @@ CFG.inscricoes = function (c) {
       var prep = modo === 'enc' ? call('getEncontro', { id: encId }).then(function (x) { ctxEnc = x; }) : Promise.resolve();
       function prog() { $('#in-prog').textContent = feitos + ' / ' + lista.length + (erros.length ? ' · ' + erros.length + ' com aviso' : ''); }
       function umItem(it) {
-        var d = it.d, base = it.existe;
+        var d = it.d, base = acharPessoa(d);
         var dados = { apelido: d.apelido, nome_completo: d.nome_completo, dt_nasc: d.dt_nasc, aniversario: d.aniversario, email: d.email, celular: d.celular, telefone: d.telefone, endereco: d.endereco };
         var salvar;
         if (base) {
@@ -1927,11 +1931,76 @@ CFG.inscricoes = function (c) {
         return Promise.all([prox(), prox(), prox()]);
       }).then(function () {
         btn.disabled = false;
+        analisar();
         $('#in-prog').innerHTML = '<b>Concluído:</b> ' + feitos + ' pessoas processadas.' + (erros.length ? '<div class="aviso" style="margin-top:8px;text-align:left">' + erros.map(esc).join('<br>') + '</div>' : '');
         toast('Importação concluída');
       }).catch(function (e) { btn.disabled = false; falhou(e); });
     });
   };
+};
+CFG.duplicados = function (c) {
+  function grupos() {
+    var por = {}, res = [];
+    S.pessoas.forEach(function (p) {
+      var ks = [], prim = norm(p.nome_completo).split(' ')[0];
+      // mesmo e-mail E mesmo primeiro nome (casais dividem e-mail), ou mesmo nome completo E mesma data de nascimento
+      if (p.email && prim) ks.push('e:' + p.email.trim().toLowerCase() + '|' + prim);
+      if (p.nome_completo && p.dt_nasc) ks.push('n:' + norm(p.nome_completo) + '|' + p.dt_nasc);
+      ks.forEach(function (k) { (por[k] = por[k] || []).push(p); });
+    });
+    var visto = {};
+    Object.keys(por).forEach(function (k) {
+      var g = por[k].filter(function (p, i, l) { return l.indexOf(p) === i; });
+      if (g.length < 2) return;
+      var chave = g.map(function (p) { return p.id; }).sort().join(',');
+      if (visto[chave]) return; visto[chave] = 1;
+      g.sort(function (a, b) { return ((S.resumo[b.id] || {}).n || 0) - ((S.resumo[a.id] || {}).n || 0) || (b.foto_id ? 1 : 0) - (a.foto_id ? 1 : 0) || Number(a.id) - Number(b.id); });
+      g.seguro = g.every(function (p) { return norm(p.nome_completo) === norm(g[0].nome_completo); });
+      res.push(g);
+    });
+    return res.sort(function (a, b) { return (b.seguro ? 1 : 0) - (a.seguro ? 1 : 0); });
+  }
+  var invalidos = S.pessoas.filter(function (p) { return p.apelido && !apelidoValido(p.apelido); });
+  function desenhar() {
+    var gs = grupos();
+    c.innerHTML = (invalidos.length ? '<div class="aviso" style="display:flex;gap:10px;align-items:center"><div style="flex:1"><b>' + invalidos.length + '</b> cadastros com apelido inválido (ex.: "' + esc(invalidos[0].apelido) + '"). O apelido vira o primeiro nome.</div><button class="btn peq prim" id="dp-apel">Corrigir apelidos</button></div>' : '') +
+      '<div class="caixa"><div style="display:flex;gap:10px;align-items:center"><div style="flex:1"><b>' + gs.length + '</b> grupos de cadastros repetidos (mesmo e-mail e mesmo primeiro nome, ou mesmo nome completo e mesma data de nascimento).<div class="dica">Em cada grupo, escolha qual ficha manter (vem marcada a que tem mais histórico e foto). As outras são juntadas nela: histórico, equipes, rodas, palestras e login passam para a ficha mantida, e o que estiver faltando nela é completado.</div></div>' +
+      (gs.some(function (g) { return g.seguro; }) ? '<button class="btn verde" id="dp-todos">Juntar os ' + gs.filter(function (g) { return g.seguro; }).length + ' com nome idêntico</button>' : '') + '</div></div>' +
+      gs.map(function (g, i) { return '<div class="caixa">' + (g.seguro ? '' : '<div class="aviso" style="margin-bottom:8px">Os nomes são diferentes: confira se é mesmo a mesma pessoa antes de juntar (pode ser um casal ou parentes).</div>') + g.map(function (p, j) { var r = S.resumo[p.id];
+        return '<label class="item" style="cursor:pointer"><input type="radio" name="dp' + i + '" value="' + p.id + '"' + (j === 0 ? ' checked' : '') + '>' + linhaPessoa(p, '<span class="dica" style="text-align:right">' + esc(p.email || '') + '<br>' + (r ? r.n + ' participações' : 'sem histórico') + ' · nº ' + p.id + '</span>') + '</label>'; }).join('') +
+        '<div style="text-align:right;margin-top:8px"><button class="btn peq" data-dp="' + i + '">Juntar este grupo</button></div></div>'; }).join('');
+    var btA = $('#dp-apel');
+    if (btA) btA.onclick = function () {
+      btA.disabled = true; var n = 0;
+      invalidos.reduce(function (pr, p) { return pr.then(function () { return call('salvarPessoa', { id: p.id, apelido: (p.nome_completo || '').split(' ')[0] }).then(function (np) { atualizarPessoaLocal(np); n++; }); }); }, Promise.resolve())
+        .then(function () { toast(n + ' apelidos corrigidos'); invalidos = []; desenhar(); }).catch(falhou);
+    };
+    function juntar(lista, senha) {
+      return lista.reduce(function (pr, g) {
+        return pr.then(function () {
+          var manter = g.manter, remover = g.ids.filter(function (x) { return x !== manter; });
+          return call('mesclarPessoas', { manter: manter, remover: remover, senha: senha }).then(function () {
+            remover.forEach(function (id) { delete S.pessoaById[id]; });
+            S.pessoas = S.pessoas.filter(function (p) { return remover.indexOf(p.id) < 0; });
+          });
+        });
+      }, Promise.resolve()).then(function () { return call('bootstrap'); }).then(function (d) {
+        Object.assign(S, { pessoas: d.pessoas, resumo: d.resumo }); S.pessoaById = {}; S.pessoas.forEach(function (p) { S.pessoaById[p.id] = p; });
+      });
+    }
+    function escolhidos(idx) { return idx.map(function (i) { var r = $('input[name=dp' + i + ']:checked', c); return { manter: r.value, ids: gs[i].map(function (p) { return p.id; }) }; }); }
+    $$('[data-dp]', c).forEach(function (b) { b.onclick = function () {
+      pedirSenha('Juntar os cadastros deste grupo em um só? Não dá para desfazer.', 'Juntar').then(function (senha) { if (!senha) return; b.disabled = true; juntar(escolhidos([Number(b.dataset.dp)]), senha).then(function () { toast('Cadastros juntados'); desenhar(); }).catch(function (e) { b.disabled = false; falhou(e); }); });
+    }; });
+    var bt = $('#dp-todos');
+    if (bt) bt.onclick = function () {
+      pedirSenha('Juntar os <b>' + gs.filter(function (g) { return g.seguro; }).length + '</b> grupos com nome idêntico? Não dá para desfazer.', 'Juntar').then(function (senha) {
+        if (!senha) return; bt.disabled = true; bt.textContent = 'Juntando...';
+        juntar(escolhidos(gs.map(function (g, i) { return g.seguro ? i : -1; }).filter(function (i) { return i >= 0; })), senha).then(function () { toast('Cadastros juntados'); desenhar(); }).catch(function (e) { bt.disabled = false; falhou(e); });
+      });
+    };
+  }
+  desenhar();
 };
 CFG.importar = function (c) {
   var comFoto = S.pessoas.filter(function (p) { return p.foto_id; }).length;
