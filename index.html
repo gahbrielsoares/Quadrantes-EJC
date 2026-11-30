@@ -333,7 +333,7 @@ table.tab th{font-size:12px;text-transform:uppercase;color:var(--cinza);letter-s
 
 <!-- ============ ENCONTROS ============ -->
 <section id="v-encontros" class="view hide">
-  <div class="topo"><button class="btn peq" data-voltar="gerenciar"><svg class="ic" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Voltar</button><h1>Encontros</h1><div class="esp"></div><button class="btn peq prim" id="enc-novo"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Novo encontro</button></div>
+  <div class="topo"><button class="btn peq" data-voltar="gerenciar"><svg class="ic" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Voltar</button><h1>Encontros</h1><div class="esp"></div><button class="btn peq" id="enc-procurar">Procurar formulários no Drive</button><button class="btn peq prim" id="enc-novo"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Novo encontro</button></div>
   <div class="conteudo"><div class="lista-anos" id="enc-lista"></div></div>
 </section>
 <section id="v-encontro" class="view hide">
@@ -1472,8 +1472,46 @@ function irEncontros() {
       (aberto ? '<span class="badge verde">inscrições ligadas</span>' : (e.status === 'concluido' ? '<span class="badge">histórico</span>' : '<span class="badge amarelo">em preparação</span>')) + '</button>';
   }).join('');
   $$('#enc-lista .ano-card').forEach(function (b) { b.onclick = function () { abrirEncontro(b.dataset.id); }; });
+  $('#enc-procurar').onclick = procurarFormularios;
   $('#enc-novo').onclick = function () { novoQuadrante(function (e) { abrirEncontro(e.id, 'inscricoes'); }); };
   mostrar('encontros');
+}
+
+/** Descobre de qual encontro e de que tipo é cada planilha de respostas encontrada no Drive. */
+function adivinharPlanilha(f) {
+  var texto = [f.nome].concat(f.pastas || []).join(' ');
+  var enc = null;
+  var roms = (texto.toUpperCase().match(/\b[IVXL]{1,7}\b/g) || []);
+  roms.forEach(function (r) { var e = S.encontros.filter(function (x) { return x.numero === r; })[0]; if (e && !enc) enc = e; });
+  if (!enc) { var anos = texto.match(/20\d{2}/g) || []; anos.forEach(function (a) { var e = S.encontros.filter(function (x) { return x.ano === a; })[0]; if (e && !enc) enc = e; }); }
+  var cab = norm((f.cab || []).join(' | ')), nm = norm(texto);
+  var tipo = /equipist|trabalh|servir/.test(nm) ? 'equipistas' : /encontrist|inscri/.test(nm) ? 'encontristas' : (/religiao|mae|pai/.test(cab) ? 'encontristas' : 'equipistas');
+  var valida = /nome/.test(cab) && /nascimento|e-?mail|celular/.test(cab);
+  return { enc: enc, tipo: tipo, valida: valida };
+}
+function procurarFormularios() {
+  var m = modal({ titulo: 'Formulários encontrados no Drive', corpo: '<div class="vazio"><div class="spin" style="margin:0 auto 10px"></div>Procurando planilhas de respostas no Drive da conta principal...</div>', semFoco: true });
+  call('procurarPlanilhas').then(function (fs) {
+    var encs = S.encontros.slice().sort(function (a, b) { return b.ordem - a.ordem; });
+    var itens = fs.map(function (f) { var g = adivinharPlanilha(f); return { f: f, enc: g.enc, tipo: g.tipo, valida: g.valida, ja: g.enc && g.enc['resp_' + g.tipo] === f.url }; })
+      .filter(function (x) { return x.valida; }).sort(function (a, b) { return (b.enc ? b.enc.ordem : 0) - (a.enc ? a.enc.ordem : 0); });
+    if (!itens.length) { m.corpo.innerHTML = '<div class="aviso">Nenhuma planilha de respostas de inscrição encontrada. Confira se as planilhas foram compartilhadas com a conta principal.</div>'; return; }
+    m.corpo.innerHTML = '<p class="dica" style="margin-top:0">Confira o encontro e o tipo de cada planilha e clique em <b>Ligar selecionadas</b>.</p>' + itens.map(function (x, i) {
+      return '<div class="caixa" style="margin-bottom:8px"><label style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" data-pl="' + i + '"' + (x.enc && !x.ja ? ' checked' : '') + ' style="margin-top:4px"><div style="flex:1"><b>' + esc(x.f.nome) + '</b>' + (x.ja ? ' <span class="badge verde">já ligada</span>' : '') +
+        '<div class="dica">' + esc((x.f.pastas || []).slice(0, 2).join(' / ')) + ' · ' + x.f.linhas + ' respostas · ' + esc(x.f.dono) + '</div></div></label>' +
+        '<div class="grid2" style="margin-top:8px"><select data-ple="' + i + '"><option value="">Qual encontro?</option>' + encs.map(function (e) { return '<option value="' + e.id + '"' + (x.enc && x.enc.id === e.id ? ' selected' : '') + '>' + esc(e.numero) + ' (' + esc(e.ano) + ')</option>'; }).join('') + '</select>' +
+        '<select data-plt="' + i + '"><option value="encontristas"' + (x.tipo === 'encontristas' ? ' selected' : '') + '>Encontristas</option><option value="equipistas"' + (x.tipo === 'equipistas' ? ' selected' : '') + '>Equipistas</option></select></div></div>';
+    }).join('') + '<div style="text-align:right"><button class="btn prim" id="pl-ligar">Ligar selecionadas</button></div>';
+    $('#pl-ligar', m.el).onclick = function () {
+      var escolhas = itens.map(function (x, i) { return { x: x, ok: $('[data-pl="' + i + '"]', m.el).checked, enc: $('[data-ple="' + i + '"]', m.el).value, tipo: $('[data-plt="' + i + '"]', m.el).value }; }).filter(function (e) { return e.ok && e.enc; });
+      if (!escolhas.length) { toast('Marque pelo menos uma planilha com o encontro escolhido.', true); return; }
+      this.disabled = true;
+      escolhas.reduce(function (pr, e) { return pr.then(function () {
+        var enc = S.encontros.filter(function (x) { return x.id === e.enc; })[0]; var mud = {}; mud['resp_' + e.tipo] = e.x.f.url;
+        return call('salvarEncontro', Object.assign({}, enc, mud)).then(function (ne) { Object.assign(enc, ne); });
+      }); }, Promise.resolve()).then(function () { m.fechar(); toast(escolhas.length + ' planilhas ligadas'); irEncontros(); }).catch(falhou);
+    };
+  }).catch(function (e) { m.corpo.innerHTML = '<div class="aviso">' + esc(e.message) + '</div>'; });
 }
 
 var EN = null;
