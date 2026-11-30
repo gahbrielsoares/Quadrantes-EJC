@@ -1979,8 +1979,21 @@ CFG.inscricoes = function (c) {
   };
 };
 CFG.ferramentas = function (c) {
-  c.innerHTML = '<div class="aviso">Ferramentas para casos especiais. No dia a dia use <b>Cadastros, Atualizar dados da base</b>.</div><h3 style="margin:18px 2px 10px">Importar uma planilha avulsa (.xlsx)</h3><div id="fr-a"></div><h3 style="margin:22px 2px 10px">Importar fotos antigas pelo número do cadastro</h3><div id="fr-b"></div>';
+  c.innerHTML = '<div class="aviso">Ferramentas para casos especiais. No dia a dia use <b>Cadastros, Atualizar dados da base</b>.</div><h3 style="margin:18px 2px 10px">Desfazer a carga do Drive</h3><div class="caixa"><p class="dica" style="margin-top:0;line-height:1.55">Tira dos encontros dos anos marcados os encontristas que entraram pela <b>Atualizar dados da base</b>, solta as planilhas ligadas ao encontro e limpa o "primeiro EJC" que a carga preencheu. Quem já estava no quadrante concluído continua. Os cadastros, fotos e equipes montadas não são apagados. Depois é só rodar a atualização de novo.</p><div id="fr-anos" style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px"></div><button class="btn" id="fr-limpar">Desfazer carga dos anos marcados</button></div><h3 style="margin:22px 2px 10px">Importar uma planilha avulsa (.xlsx)</h3><div id="fr-a"></div><h3 style="margin:22px 2px 10px">Importar fotos antigas pelo número do cadastro</h3><div id="fr-b"></div>';
   CFG.inscricoes($('#fr-a')); CFG.importar($('#fr-b'));
+  var anosEnc = S.encontros.map(function (e) { return e.ano || String(e.data || '').substr(0, 4); }).filter(function (a, i, l) { return a && l.indexOf(a) === i; }).sort().reverse();
+  $('#fr-anos').innerHTML = anosEnc.map(function (a) { var e = S.encontros.filter(function (x) { return (x.ano || String(x.data || '').substr(0, 4)) === a; })[0]; return '<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" value="' + a + '"> ' + esc(e.numero) + ' (' + a + ')</label>'; }).join('');
+  $('#fr-limpar').onclick = function () {
+    var anos = $$('#fr-anos input:checked').map(function (x) { return x.value; });
+    if (!anos.length) { toast('Marque os anos.', true); return; }
+    pedirSenha('Desfazer a carga do Drive de <b>' + anos.join(', ') + '</b>? O que sair fica guardado na aba Backup_Limpeza da planilha.', 'Desfazer').then(function (senha) {
+      if (!senha) return;
+      call('limparCargaDrive', { anos: anos, senha: senha }).then(function (r) {
+        return call('bootstrap').then(function (d) { S.encontros = d.encontros.map(function (e) { e.ordem = Number(e.ordem) || 0; return e; }); S.pessoas = d.pessoas || S.pessoas; S.resumo = d.resumo;
+          modal({ titulo: 'Carga desfeita', peq: true, corpo: '<p style="margin:0;line-height:1.6">' + r.removidos + ' encontristas tirados de ' + esc((r.nomes || []).join(', ')) + '.<br>' + r.primeiro + ' cadastros com o "primeiro EJC" limpo.<br><br>Agora vá em <b>Cadastros, Atualizar dados da base</b> e rode esses anos de novo.</p>', botoes: [{ txt: 'OK', cls: 'prim' }] }); });
+      }).catch(falhou);
+    });
+  };
 };
 
 /* ---------- Validar pendências ---------- */
