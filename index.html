@@ -1650,6 +1650,7 @@ function enEncontristas(c) {
       var dentro = validos.filter(function (it) { return partDe(it.p); });
       c.innerHTML = '<div class="caixa" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1"><b>' + validos.length + ' inscrições válidas</b> · ' + dentro.length + ' no encontro' + (fora.length ? ' · <span class="dica">' + fora.length + ' fora (idade ou prazo)</span>' : '') + '</div>' +
         '<button class="btn verde" id="ec-todos"' + (dentro.length === validos.length ? ' disabled' : '') + '>Incluir todos no encontro</button>' +
+        '<button class="btn" id="ec-fotos"><svg class="ic" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>Buscar fotos que faltam</button>' +
         '<button class="btn" id="ec-fichas"><svg class="ic" viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Imprimir todas as fichas</button></div>' +
         '<div id="ec-prog" class="dica" style="margin:-4px 0 10px"></div>' +
         validos.concat(fora).map(function (it) {
@@ -1662,6 +1663,20 @@ function enEncontristas(c) {
         }).join('');
       $$('[data-ver]', c).forEach(function (b) { b.onclick = function () { $('#det-' + b.dataset.ver).classList.toggle('hide'); }; });
       $$('[data-ficha]', c).forEach(function (b) { b.onclick = function () { var it = r.itens[b.dataset.ficha]; imprimir([paginaFicha(r, it)]); }; });
+      $('#ec-fotos').onclick = function () {
+        var faltam = validos.filter(function (it) { var pt = partDe(it.p); return pt && it.d.foto && !pessoa(it.p.id).foto_id; });
+        if (!faltam.length) { toast('Todos os encontristas do encontro já têm foto.'); return; }
+        var n = 0, erros = 0, idx = 0; $('#ec-fotos').disabled = true;
+        function uma(it) {
+          return call('fotoDoDrive', { link: it.d.foto }).then(function (url) { return fetch(url).then(function (r) { return r.blob(); }).then(function (b) { return redimensionar(b, 520); }); })
+            .then(function (small) { return call('enviarFoto', { pessoa_id: it.p.id, dataUrl: small }).then(function (np) { S.fotos[np.foto_id] = small; atualizarPessoaLocal(np); it.p = np; }); })
+            .catch(function () { erros++; });
+        }
+        function prox() { if (idx >= faltam.length) return Promise.resolve(); var it = faltam[idx++]; return uma(it).then(function () { n++; $('#ec-prog').textContent = 'Buscando fotos... ' + n + ' / ' + faltam.length + (erros ? ' · ' + erros + ' sem acesso' : ''); return prox(); }); }
+        Promise.all([prox(), prox(), prox()]).then(function () {
+          toast((n - erros) + ' fotos baixadas' + (erros ? '; ' + erros + ' sem acesso (confira o compartilhamento da pasta de fotos)' : ''), !!erros); desenhar();
+        });
+      };
       $('#ec-fichas').onclick = function () { imprimir(validos.map(function (it) { return paginaFicha(r, it); })); };
       $$('[data-roda]', c).forEach(function (sl) { sl.onchange = function () { var it = r.itens[sl.dataset.roda], pt = partDe(it.p);
         call('salvarParticipacao', Object.assign({}, pt, { roda: sl.value })).then(function (np) { Object.assign(pt, np); desenhar(); }).catch(falhou); }; });
