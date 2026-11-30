@@ -2030,20 +2030,22 @@ function atualizarBase() {
   call('listarPastasEJC').then(function (pastas) {
     var porNum = {};
     pastas.forEach(function (f) {
-      var k = f.numero, g = porNum[k] || (porNum[k] = { numero: f.numero, ano: f.ano, planilhas: [], donos: [] });
-      g.donos.push(f.dono);
+      var k = f.ano, g = porNum[k] || (porNum[k] = { numero: '', ano: f.ano, planilhas: [], donos: [] });
+      if (f.numero) g.numero = f.numero; g.donos.push(f.dono);
       f.planilhas.forEach(function (pl) {
         var cab = norm(pl.cab.join(' | ')), nm = norm(pl.nome);
         if (!(/nome/.test(cab) && /nascimento|e-?mail|celular/.test(cab))) return;
-        pl.tipo = /equipist|trabalh|servir/.test(nm) || /equipe/.test(cab) && !/religiao/.test(cab) ? 'equipistas' : 'encontristas';
+        if (!pl.tipo) pl.tipo = /equipist|trabalh|servir/.test(nm) || /equipe/.test(cab) && !/religiao/.test(cab) ? 'equipistas' : 'encontristas';
         g.planilhas.push(pl);
       });
     });
-    var anos = Object.keys(porNum).map(function (k) { return porNum[k]; }).sort(function (a, b) { return Number(b.ano) - Number(a.ano); });
+    var anos = Object.keys(porNum).map(function (k) { var g = porNum[k];
+      if (!g.numero) { var e = S.encontros.filter(function (x) { return (x.ano || String(x.data || '').substr(0, 4)) === g.ano; })[0]; if (e) g.numero = e.numero; }
+      return g; }).sort(function (a, b) { return Number(b.ano) - Number(a.ano); });
     if (!anos.length) { m.corpo.innerHTML = '<div class="aviso">Nenhuma pasta de encontro encontrada. As pastas precisam se chamar como "XXI EJC - 2026" e estar compartilhadas com a conta principal.</div>'; return; }
     m.corpo.innerHTML = '<p class="dica" style="margin-top:0;line-height:1.55">Escolha os anos. O app lê todas as planilhas de inscrição de cada pasta e: cria quem ainda não tem cadastro; atualiza quem já tem (pelo e-mail), ficando com a informação mais recente; baixa as fotos; e coloca os encontristas no encontro do ano. Nada é duplicado.</p>' +
       anos.map(function (g, i) { var ne = g.planilhas.filter(function (p) { return p.tipo === 'encontristas'; }), nq = g.planilhas.filter(function (p) { return p.tipo === 'equipistas'; });
-        return '<label class="item" style="cursor:pointer;border:1px solid var(--borda);border-radius:10px;margin-bottom:6px"><input type="checkbox" data-ano="' + i + '"' + (g.planilhas.length ? '' : ' disabled') + '><div class="info"><b>' + esc(g.numero) + ' EJC · ' + esc(g.ano) + '</b><span>' +
+        return '<label class="item" style="cursor:pointer;border:1px solid var(--borda);border-radius:10px;margin-bottom:6px"><input type="checkbox" data-ano="' + i + '"' + (g.planilhas.length ? '' : ' disabled') + '><div class="info"><b>' + (g.numero ? esc(g.numero) + ' EJC · ' : '') + esc(g.ano) + '</b><span>' +
           (g.planilhas.length ? [ne.length ? ne.reduce(function (s, p) { return s + p.linhas; }, 0) + ' inscrições de encontristas' : '', nq.length ? nq.reduce(function (s, p) { return s + p.linhas; }, 0) + ' de equipistas' : ''].filter(Boolean).join(' · ') : 'nenhuma planilha de inscrição na pasta') + '</span></div></label>'; }).join('') +
       '<div class="rodape-passo"><span class="dica" id="ab-prog"></span><button class="btn prim" id="ab-ir">Atualizar</button></div><div id="ab-res"></div>';
     $('#ab-ir', m.el).onclick = function () {
@@ -2064,15 +2066,8 @@ function executarAtualizacao(anos, prog) {
   var res = { novos: 0, atualizados: 0, iguais: 0, fotos: 0, parts: 0, fora: 0, erros: [] };
   var eqEnc = equipeTipo('encontristas'), ctxs = {}, linhas = [];
   anos.sort(function (a, b) { return Number(a.ano) - Number(b.ano); });
-  // 1) garante o encontro de cada ano e liga as planilhas
-  return anos.reduce(function (pr, g) { return pr.then(function () {
-    var enc = S.encontros.filter(function (e) { return e.numero === g.numero; })[0];
-    var mud = {};
-    g.planilhas.forEach(function (pl) { if (enc && !enc['resp_' + pl.tipo]) mud['resp_' + pl.tipo] = pl.url; });
-    var passo = enc ? (Object.keys(mud).length ? call('salvarEncontro', Object.assign({}, enc, mud)).then(function (ne) { Object.assign(enc, ne); return enc; }) : Promise.resolve(enc))
-      : call('salvarEncontro', { numero: g.numero, data: g.ano + '-01-01', local_id: S.config.local_padrao_id || '1', status: Number(g.ano) < new Date().getFullYear() ? 'concluido' : 'rascunho', etapa: 0, origem: 'drive' }).then(function (ne) { ne.ordem = Number(ne.ordem) || 0; S.encontros.push(ne); return ne; });
-    return passo.then(function (e) { g.enc = e; prog('Lendo ' + e.numero + '...'); return call('getEncontro', { id: e.id }); }).then(function (ctx) { ctxs[g.enc.id] = ctx;
-      return g.planilhas.reduce(function (p2, pl) { return p2.then(function () { return call('lerRespostas', { url: pl.url }).then(function (r) {
+  function lerPlanilhas(g) {
+    return g.planilhas.reduce(function (p2, pl) { return p2.then(function () { return call('lerRespostas', { url: pl.url }).then(function (r) {
         var mp = mapearCab(r.cab), idMin = Number(g.enc.idade_min || 16), ref = g.enc.data;
         r.linhas.forEach(function (l) {
           var d = dadosDaLinha(l, mp);
@@ -2084,7 +2079,16 @@ function executarAtualizacao(anos, prog) {
           linhas.push({ d: d, tipo: pl.tipo, enc: g.enc, carimbo: d.carimbo || g.ano + '-01-01' });
         });
       }).catch(function (e) { res.erros.push(pl.nome + ': ' + e.message); }); }); }, Promise.resolve());
-    });
+  }
+  // 1) garante o encontro de cada ano e liga as planilhas
+  return anos.reduce(function (pr, g) { return pr.then(function () {
+    var enc = g.numero ? S.encontros.filter(function (e) { return e.numero === g.numero; })[0] : null;
+    if (!enc && !g.numero) { g.enc = { id: '', numero: '', ano: g.ano, ordem: 0 }; g.planilhas = g.planilhas.filter(function (pl) { return pl.tipo === 'equipistas'; }); return lerPlanilhas(g); }
+    var mud = {};
+    g.planilhas.forEach(function (pl) { if (enc && !enc['resp_' + pl.tipo]) mud['resp_' + pl.tipo] = pl.url; });
+    var passo = enc ? (Object.keys(mud).length ? call('salvarEncontro', Object.assign({}, enc, mud)).then(function (ne) { Object.assign(enc, ne); return enc; }) : Promise.resolve(enc))
+      : call('salvarEncontro', { numero: g.numero, data: g.ano + '-01-01', local_id: S.config.local_padrao_id || '1', status: Number(g.ano) < new Date().getFullYear() ? 'concluido' : 'rascunho', etapa: 0, origem: 'drive' }).then(function (ne) { ne.ordem = Number(ne.ordem) || 0; S.encontros.push(ne); return ne; });
+    return passo.then(function (e) { g.enc = e; prog('Lendo ' + e.numero + '...'); return call('getEncontro', { id: e.id }); }).then(function (ctx) { ctxs[g.enc.id] = ctx; return lerPlanilhas(g); });
   }); }, Promise.resolve()).then(function () {
     // 2) agrupa por pessoa (e-mail + primeiro nome; ou nome + nascimento) e fica com a resposta mais recente
     var grupos = {}, ordem = [];
@@ -2116,6 +2120,7 @@ function executarAtualizacao(anos, prog) {
         atualizarPessoaLocal(p);
         var passos = encontristas.map(function (x) {
           var ctx = ctxs[x.enc.id];
+          if (!ctx) return Promise.resolve();
           if (ctx.participacoes.some(function (pt) { return pt.pessoa_id === p.id && pt.equipe_id === eqEnc.id; })) return Promise.resolve();
           return call('salvarParticipacao', { encontro_id: x.enc.id, pessoa_id: p.id, equipe_id: eqEnc.id, cargo: 'Equipista', roda: x.d.roda || '' }).then(function (pt) { ctx.participacoes.push(pt); res.parts++; });
         });
