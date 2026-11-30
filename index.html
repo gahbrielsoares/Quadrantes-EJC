@@ -2030,11 +2030,11 @@ function atualizarBase() {
   call('listarPastasEJC').then(function (pastas) {
     var porNum = {};
     pastas.forEach(function (f) {
-      var k = f.ano, g = porNum[k] || (porNum[k] = { numero: '', ano: f.ano, planilhas: [], donos: [] });
-      if (f.numero) g.numero = f.numero; g.donos.push(f.dono);
+      var k = f.ano, g = porNum[k] || (porNum[k] = { numero: '', ano: f.ano, planilhas: [], donos: [], outros: [], temPasta: false });
+      if (f.numero) { g.numero = f.numero; g.temPasta = true; } g.donos.push(f.dono); g.outros = g.outros.concat(f.outros || []);
       f.planilhas.forEach(function (pl) {
         var cab = norm(pl.cab.join(' | ')), nm = norm(pl.nome);
-        if (!(/nome/.test(cab) && /nascimento|e-?mail|celular/.test(cab))) return;
+        if (!(/nome/.test(cab) && /nascimento|e-?mail|celular/.test(cab))) { g.outros.push(pl.nome + ' (não parece inscrição)'); return; }
         if (!pl.tipo) pl.tipo = /equipist|trabalh|servir/.test(nm) || /equipe/.test(cab) && !/religiao/.test(cab) ? 'equipistas' : 'encontristas';
         g.planilhas.push(pl);
       });
@@ -2046,7 +2046,8 @@ function atualizarBase() {
     m.corpo.innerHTML = '<p class="dica" style="margin-top:0;line-height:1.55">Escolha os anos. O app lê todas as planilhas de inscrição de cada pasta e: cria quem ainda não tem cadastro; atualiza quem já tem (pelo e-mail), ficando com a informação mais recente; baixa as fotos; e coloca os encontristas no encontro do ano. Nada é duplicado.</p>' +
       anos.map(function (g, i) { var ne = g.planilhas.filter(function (p) { return p.tipo === 'encontristas'; }), nq = g.planilhas.filter(function (p) { return p.tipo === 'equipistas'; });
         return '<label class="item" style="cursor:pointer;border:1px solid var(--borda);border-radius:10px;margin-bottom:6px"><input type="checkbox" data-ano="' + i + '"' + (g.planilhas.length ? '' : ' disabled') + '><div class="info"><b>' + (g.numero ? esc(g.numero) + ' EJC · ' : '') + esc(g.ano) + '</b><span>' +
-          (g.planilhas.length ? [ne.length ? ne.reduce(function (s, p) { return s + p.linhas; }, 0) + ' inscrições de encontristas' : '', nq.length ? nq.reduce(function (s, p) { return s + p.linhas; }, 0) + ' de equipistas' : ''].filter(Boolean).join(' · ') : 'nenhuma planilha de inscrição na pasta') + '</span></div></label>'; }).join('') +
+          (g.planilhas.length ? [ne.length ? ne.reduce(function (s, p) { return s + p.linhas; }, 0) + ' inscrições de encontristas' : '', nq.length ? nq.reduce(function (s, p) { return s + p.linhas; }, 0) + ' de equipistas' : ''].filter(Boolean).join(' · ') : 'nenhuma planilha de inscrição na pasta') +
+          (!ne.length ? '<br><span style="color:var(--verm)">' + (g.temPasta ? 'Encontristas: não achei a planilha de respostas na pasta "' + esc(g.numero) + ' EJC - ' + esc(g.ano) + '"' + (g.outros.length ? '. Na pasta: ' + g.outros.map(esc).join('; ') : ' (pasta vazia ou sem acesso)') : 'Encontristas: não achei a pasta "' + esc(g.numero || '?') + ' EJC - ' + esc(g.ano) + '"') + '</span>' : '') + '</span></div></label>'; }).join('') +
       '<div class="rodape-passo"><span class="dica" id="ab-prog"></span><button class="btn prim" id="ab-ir">Atualizar</button></div><div id="ab-res"></div>';
     $('#ab-ir', m.el).onclick = function () {
       var escolhidos = anos.filter(function (g, i) { return $('[data-ano="' + i + '"]', m.el).checked; });
