@@ -1305,7 +1305,7 @@ RENDER[4] = function (c) {
     if (conj) { addCasal(a, conj); return; }
     var box = $('#p4-par');
     box.innerHTML = '<div class="aviso" style="margin-bottom:8px"><b>' + esc(a.apelido) + '</b> não tem cônjuge cadastrado. Busque o cônjuge abaixo (ou cadastre), ou <button class="btn link" id="p4-sozinho">adicione sem par</button>.</div><div id="p4-picker2"></div>';
-    criarPicker($('#p4-picker2'), { placeholder: 'Buscar cônjuge de ' + a.apelido + '...', aoEscolher: function (b) { addCasal(a, b); } });
+    criarPicker($('#p4-picker2'), { placeholder: 'Buscar cônjuge de ' + a.apelido + '...', novoPadrao: { conjuge_id: a.id, email: a.email, endereco: a.endereco }, aoEscolher: function (b) { addCasal(a, b); } });
     $('#p4-sozinho').onclick = function () { addCasal(a, null); };
   } });
   function pares() {
